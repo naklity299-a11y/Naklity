@@ -2628,15 +2628,15 @@ async function profSync(){if(!live()||!S)return;await tok();var b={id:SES.uid,ni
   if(r.error&&/duplicate|unique|23505|409/i.test(r.error+' '+r.status)){S.nick=nick().replace(/\s*\d+$/,'')+' '+Math.floor(100+Math.random()*900);save();b.nick=S.nick;r=await q('profiles',b,'POST',{Prefer:'resolution=merge-duplicates'})}
   NET.prof=!r.error}
 function roomId(k){return k=='gfeed'?(NET.gid?'grp:'+NET.gid:null):k[0]=='r'?'day:'+k.slice(1):null}
-async function loadRoom(k,force){var r=roomId(k);if(!r||!live())return;if(!force&&NET.rt[r]&&Date.now()-NET.rt[r]<4000)return;NET.rt[r]=Date.now();await tok();
+async function loadRoom(k,force){var r=roomId(k);if(!r)return;if(!live()){if(realNet()){clearTimeout(loadRoom.w);loadRoom.w=setTimeout(function(){loadRoom(k,1)},1500)}return}if(!force&&NET.rt[r]&&Date.now()-NET.rt[r]<4000)return;NET.rt[r]=Date.now();await tok();
   var a=await q('messages?room=eq.'+encodeURIComponent(r)+'&select=id,user_id,nick,days,body,kind,created_at&order=id.desc&limit=60');
-  if(!Array.isArray(a))return;
+  if(!Array.isArray(a)){if(a&&a.error&&!loadRoom.e){loadRoom.e=1;toast(t('تعذّر تحميل الرسائل: ','Could not load messages: ')+a.error)}return}
   var L=a.reverse().map(function(m){return {id:m.id,uid:m.user_id,u:m.nick||'؟',d:m.days,x:m.body,k:m.kind,t:Date.parse(m.created_at)}}),old=NET.rooms[r];
   NET.rooms[r]=L;if(!old||old.length!=L.length||(L.length&&old[old.length-1].id!=L[L.length-1].id))drawFd(k,!old)}
 function drawFd(k,first){var f=$('fd');if(!f||f.dataset.k!=k)return;var near=innerHeight+scrollY>=document.body.scrollHeight-160;f.innerHTML=fh(arr(k),k);if(near||first)scrollTo(0,document.body.scrollHeight)}
 function sndNet(key,x){var c=$('ci');if(c)c.disabled=true;
-  tok().then(function(){return q('messages',{room:roomId(key),body:x,days:days()|0,kind:'m'},'POST')}).then(function(r){var c2=$('ci');if(c2){c2.disabled=false;if(!r.error)c2.value=''}
-    if(r.error)toast(t('لم تُرسل الرسالة. تحقّق من الإنترنت.','Message not sent. Check your connection.'));loadRoom(key,1)})}
+  tok().then(function(){return NET.prof?0:profSync()}).then(function(){return q('messages',{room:roomId(key),body:x,days:days()|0,kind:'m'},'POST')}).then(function(r){var c2=$('ci');if(c2){c2.disabled=false;if(!r.error)c2.value=''}
+    if(r.error)toast(t('لم تُرسل الرسالة: ','Message not sent: ')+r.error);loadRoom(key,1)})}
 function canDel(m,key){if(U.admin||U.isAdm)return 1;if(!live())return 0;return m.uid==SES.uid||(key=='gfeed'&&(NET.role=='owner'||NET.role=='mod'))}
 function regoKeep(){var c=$('ci'),v=c&&c.value,f=c&&document.activeElement==c,y=scrollY;go();var c2=$('ci');if(c2&&v){c2.value=v;if(f)c2.focus()}scrollTo(0,y)}
 async function loadGrp(force){if(!live())return;if(!force&&NET.lg&&Date.now()-NET.lg<8000)return;if(force)setTimeout(ntfSync,1500);NET.lg=Date.now();await tok();if(!NET.prof)await profSync();
@@ -3047,7 +3047,8 @@ function mod(x){var n=nz(x),w=function(a){return a.some(function(y){return n.ind
 function bn(){if(U.admin)return 0;if(S.ban=='perm')return 'perm';if(S.ban&&S.ban>Date.now())return S.ban-Date.now();return 0}
 function rulesL(){return '<ul class="steps" style="list-style:none"><li>'+t('لا معلومات شخصية: أرقام، أو حسابات، أو روابط، أو أسماء حقيقية','No personal info: numbers, accounts, links, real names')+'</li><li>'+t('لا محتوى جنسياً أو إباحياً بأي شكل','No sexual or explicit content of any kind')+'</li><li>'+t('لا إساءة ولا سخرية ولا تنمّر','No insults, mockery or bullying')+'</li><li>'+t('لا تحرّش ولا تعارف ولا مواعدة','No harassment, flirting or dating')+'</li><li>'+t('لا مراسلة خاصة لأي سبب غير التعافي','No private messaging for anything but recovery')+'</li></ul>'}
 function gate(){return S.rules?'':'<div class="blk"><h2 style="font-size:18px;margin-bottom:6px">'+t('قبل أن تدخل','Before you join')+'</h2><p class="mut sm" style="margin-bottom:8px">'+t('هذا مكان آمن للتعافي. ولكي يبقى كذلك، نلتزم جميعاً بما يلي:','This is a safe place to recover. To keep it that way, we all commit to:')+'</p>'+rulesL()+'<p class="sm mut" style="margin:10px 0 16px">'+t('المخالفة: تنبيه، ثم إيقاف 24 ساعة، ثم حظر دائم.','Violations: a warning, then a 24-hour pause, then a permanent ban.')+'</p><button class="btn full" onclick="S.rules=1;save();go()">'+t('أوافق وألتزم','I agree')+'</button></div>'}
-function arr(k){if(live()){var rid=roomId(k);if(rid){loadRoom(k);return NET.rooms[rid]||[]}}if(k[0]=='r'){var n=+k.slice(1);if(!S.rooms[n])S.rooms[n]=seedR(n);return S.rooms[n]}return S[k]}
+function realNet(){return !!(ONLINE&&!NOACC&&!isGuest())}
+function arr(k){if(realNet()){var rid=roomId(k);if(rid){loadRoom(k);return NET.rooms[rid]||[]}}if(k[0]=='r'){var n=+k.slice(1);if(!S.rooms[n])S.rooms[n]=seedR(n);return S.rooms[n]}return S[k]}
 var RMS=[];for(var _i=1;_i<=90;_i++)RMS.push(_i);RMS.push(120,180,270,365);
 var ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
 function dn(){return U.sim||Math.floor(days())+1}
@@ -3072,6 +3073,7 @@ function chat(key,ro){var g=gate();if(g)return g;var b=bn(),h='';
 function snd(key){var x=$('ci').value.trim();if(!x||bn())return;var m=U.admin?{s:0}:mod(x);
   if(m.s){S.pts=(S.pts||0)+m.s;if(S.pts>=6)S.ban='perm';else if(m.s==3||S.pts>=3)S.ban=Date.now()+864e5;U.msg=m.m;save();go();return}
   if(live()&&roomId(key)){sndNet(key,x);return}
+  if(realNet()&&roomId(key)){toast(t('جارٍ الاتصال بالخادم، حاول بعد ثوانٍ.','Connecting to the server, try again in a few seconds.'));return}
   arr(key).push({u:nick(),d:days()|0,x:x,k:'m',t:Date.now()});save();go()}
 function admDel(k,i){if(live()&&roomId(k)){tok().then(function(){return q('messages?id=eq.'+i,null,'DELETE')}).then(function(){loadRoom(k,1);toast(t('حُذفت الرسالة','Message deleted'))});return}arr(k).splice(i,1);save();go();toast(t('حُذفت الرسالة','Message deleted'))}
 function admBan(u){var c=S.cms;c.ban=c.ban||[];var i=c.ban.indexOf(u);i>-1?c.ban.splice(i,1):c.ban.push(u);save();go();toast(i>-1?t('أُلغي الحظر عن ','Unbanned ')+u:t('حُظر ','Banned ')+u)}
@@ -3105,7 +3107,7 @@ function lk(k){S.likes[k]=(S.likes[k]||0)+1;save();go()}
 function ap(a,id){var x=$(id).value.trim();if(!x)return;var m=U.admin?{s:0}:mod(x);if(m.s){toast(t('لم يُنشر: فيه كلام مخالف للقوانين','Not posted: it breaks the rules'));return}S[a].push({x:x,t:Date.now()});save();go()}
 function px(p){return typeof p=='string'?{x:p,t:0}:p}
 function posv(){var h='<div class="blk"><p class="sm mut">'+t('سؤال اليوم','Question of the day')+'</p><p class="b" style="font-size:17px;margin:4px 0 10px">'+t('ما الشيء الصغير الذي أسعدك اليوم؟','What small thing made you happy today?')+'</p><textarea id="pp" rows="3" placeholder="'+t('شارك كلمة تشجّع غيرك','Share a word that encourages others')+'"></textarea><button class="btn full" onclick="ap(\'pos\',\'pp\')">'+t('انشر باسم ','Post as ')+esc(nick())+'</button></div><div style="margin-top:14px">';
-  S.pos.slice().reverse().forEach(function(p,i){p=px(p);h+=pc(p.x,'p'+(S.pos.length-1-i),nick(),'',p.t)});PO.forEach(function(p,i){h+=pc(tx(p),'d'+i,SU[(i+2)%SU.length],'',Date.now()-(i+1)*5*36e5)});return h+'</div>'}
+  S.pos.slice().reverse().forEach(function(p,i){p=px(p);h+=pc(p.x,'p'+(S.pos.length-1-i),nick(),'',p.t)});if(!realNet())PO.forEach(function(p,i){h+=pc(tx(p),'d'+i,SU[(i+2)%SU.length],'',Date.now()-(i+1)*5*36e5)});return h+'</div>'}
 function duav(){var D=items('du'),h='<div class="blk c"><p class="sm mut">'+t('عدّاد الاستغفار','Istighfar counter')+'</p><button class="tsb" onclick="S.tsb=(S.tsb||0)+1;save();$(\'tsn\').textContent=S.tsb"><span><b class="num" id="tsn">'+(S.tsb||0)+'</b>'+t('أستغفر الله','Astaghfirullah')+'</span></button><p class="xs mut">'+t('اضغط على الدائرة مع كل استغفار','Tap the circle with each one')+'</p></div>';
   h+=sh(t('أدعية للثبات','Prayers for steadfastness'))+'<div class="blk">'+D.map(function(d,i){return '<div style="padding:10px 0'+(i?';border-top:1px solid var(--line)':'')+'"><p class="dua" lang="ar" dir="rtl">'+esc(d.a)+'</p>'+(LG=='en'&&d.e?'<p class="c sm" style="margin-top:4px;line-height:1.7">'+esc(d.e)+'</p>':'')+'<p class="c" style="margin-top:6px"><button class="chip" onclick="lk(\'u'+i+'\')">'+t('آمين','Ameen')+' <span class="num">'+((S.likes['u'+i]||0)+20+i*7)+'</span></button></p></div>'}).join('')+'</div>';
   h+=sh(t('ادعُ لإخوانك','Pray for your brothers'))+'<div class="blk"><textarea id="pd" rows="3" placeholder="'+t('اكتب دعاءك','Write your prayer')+'"></textarea><button class="btn full" onclick="ap(\'duas\',\'pd\')">'+t('انشر دعاءك','Post your prayer')+'</button></div><div style="margin-top:12px">';
@@ -3405,7 +3407,7 @@ function tick(){if(!S||!K)return;var e=$('tt'),ms=Date.now()-S.start;if(e)e.text
   var c=$('cd');if(c&&S.grp){var l=nextS(S.grp)-Date.now(),dd=Math.floor(l/864e5);c.textContent=(dd?dd+'d  ':'')+p2(l/36e5%24)+':'+p2(l/6e4%60)+':'+p2(l/1e3%60)}
   var r=$('rt');if(r&&U.room){var L=Math.max(0,rm.sess-(Date.now()-rm.t0)/1e3);r.textContent=p2(L/60)+':'+p2(L%60)}}
 setInterval(function(){if(!S||!K)return;tick();if(U.room&&S.grp&&rm.tr!=-1&&$('tl')){rm.tl--;$('tl').textContent=Math.max(rm.tl,0);if(rm.tl<=0)nx2()}},1000);
-setInterval(function(){if(!S||!K||bn()=='perm'||!S.rules||U.st.length||U.tab!='comm')return;var k=U.cs=='days'&&U.rd?'r'+U.rd:U.cs=='grp'&&U.gs=='chat'?'gfeed':'',f=$('fd');if(!k||!f)return;var A=arr(k);
+setInterval(function(){if(!S||!K||realNet()||bn()=='perm'||!S.rules||U.st.length||U.tab!='comm')return;var k=U.cs=='days'&&U.rd?'r'+U.rd:U.cs=='grp'&&U.gs=='chat'?'gfeed':'',f=$('fd');if(!k||!f)return;var A=arr(k);
   var i=Math.floor(Math.random()*SU.length);A.push({u:SU[i],d:k[0]=='r'?U.rd+i:[7,30,95,12,60,3,41,20][i],x:SM[Math.floor(Math.random()*SM.length)],k:'m',s:1,t:Date.now()});if(A.length>80)A.shift();save();f.innerHTML=fh(A,k);f.scrollTop=f.scrollHeight},25000);
 go();
 
