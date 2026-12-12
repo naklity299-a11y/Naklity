@@ -528,9 +528,9 @@ a.btn,a.btn2{text-decoration:none}.mcard{display:block;width:100%;text-align:sta
 .a3lk{font-size:10.5px;color:var(--mut)}.a3it.lk{opacity:.92}.a3it.lk .a3ic,.a3it.lk .a3{filter:saturate(.35) brightness(.9)}
 .a3ic{position:static!important;width:58px;height:58px;object-fit:contain}.a3sw{width:58px;height:58px;border-radius:50%;display:block}.a3pop{display:flex;justify-content:center;margin-top:14px;filter:drop-shadow(0 0 22px var(--rc))}.a3big{position:static!important;width:150px}
 .a3rays{transform-origin:50px 58px;animation:a3spin 14s linear infinite}.a3rays.fast{animation-duration:5s}.a3orb{transform-origin:50px 58px;animation:a3spin 9s linear infinite}@keyframes a3spin{to{transform:rotate(360deg)}}.a3pulse{animation:a3pl 2.6s ease-in-out infinite;transform-origin:50px 60px}@keyframes a3pl{0%,100%{opacity:.14}50%{opacity:.32}}.a3gem{animation:a3pl 1.8s ease-in-out infinite}
-.emo{position:absolute;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none;user-select:none;filter:drop-shadow(0 .02em .03em rgba(0,0,0,.35))}
+.emo{position:absolute;line-height:1;width:1.25em;height:1.25em;display:flex;align-items:center;justify-content:center;direction:ltr;text-align:center;overflow:visible;white-space:nowrap;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;pointer-events:none;user-select:none;filter:drop-shadow(0 .02em .03em rgba(0,0,0,.35))}
 .a3 .a3hat{font-size:.3em;left:50%;top:.02em;transform:translateX(-50%)}.a3 .a3halo{top:-.04em}.a3 .a3eye{font-size:.25em;left:50%;top:1.58em;transform:translateX(-50%)}.a3 .a3pose{font-size:.24em;right:.18em;left:auto;bottom:.3em}.a3 .a3sl{font-size:.26em;left:.12em;bottom:.22em}.a3 .a3fx{font-size:.32em;left:.2em;top:.25em;width:auto;height:auto;opacity:.9}
-.a3it .emo.a3ic{position:static;font-size:44px;width:auto;height:auto;display:block}.a3pop .emo.a3big{position:static;font-size:120px}
+.a3it .emo.a3ic{position:static;font-size:44px;width:1.25em;height:1.25em}.a3pop .emo.a3big{position:static;font-size:120px}
 </style>
 </head>
 <body>
@@ -2730,7 +2730,6 @@ var RAR3={c:['عادي','Common','#7d8a84'],r:['نادر','Rare','#3f8fd8'],e:['
 var AV3={
  col:[['gold',0,'c','ذهبي','Golden'],['khalas',0,'c','خلاص','Khalas'],['ajwa',0,'c','عجوة','Ajwa'],['barhi',0,'c','برحي','Barhi'],['sukkari',3,'c','سكري','Sukkari'],['mint',7,'r','نعناعي','Mint'],['sky',14,'r','سماوي','Sky'],['rose',21,'r','وردي','Rose'],['violet',30,'e','بنفسجي','Violet'],['night',45,'e','ليلي','Midnight'],['emerald',60,'e','زمردي','Emerald'],['lava',90,'l','حمم','Lava'],['pearl',150,'l','لؤلؤي','Pearl'],['royal',240,'l','ذهب ملكي','Royal gold'],['cosmic',365,'l','كوني','Cosmic']],
  face:[['calm',0,'c','طبيعي','Natural'],['smile',0,'c','مبتسم','Smiling'],['laugh',0,'c','يضحك','Laughing'],['wink',3,'c','غمزة','Wink'],['focus',7,'r','عازم','Determined'],['wow',14,'r','منبهر','Amazed'],['cool',30,'e','واثق','Confident'],['star',60,'e','عيون نجوم','Star eyes'],['love',120,'l','ممتن','Grateful']],
- pose:[['',0,'c','بدون حركة','Still'],['👍',0,'c','تمام','Thumbs up'],['✌️',0,'c','نصر','Victory'],['👋',3,'c','سلام','Wave'],['💪',7,'r','قوة','Strength'],['🤲',14,'r','دعاء','Dua'],['🫡',30,'e','تحية','Salute'],['🙌',60,'e','فرحة','Celebrate']],
  hat:[['',0,'c','بدون','None'],['🧢',0,'c','كاب','Cap'],['🎓',7,'r','قبعة تخرّج','Grad cap'],['⛑️',14,'r','خوذة','Helmet'],['🎩',30,'e','قبعة أنيقة','Top hat'],['🪖',45,'e','خوذة عسكرية','Army helmet'],['👒',60,'e','قبعة صيفية','Sun hat'],['🎧',21,'r','سماعات','Headphones'],['👑',180,'l','تاج','Crown'],['💫',365,'l','هالة','Halo']],
  eye:[['',0,'c','بدون','None'],['👓',0,'c','نظارة','Glasses'],['🕶️',14,'r','نظارة شمسية','Sunglasses'],['🥽',45,'e','نظارة واقية','Goggles']],
  sideL:[['',0,'c','بدون','None'],['🌴',0,'c','نخلة','Palm'],['☕',0,'c','قهوة','Coffee'],['📖',3,'c','كتاب','Book'],['🏋️',10,'r','أوزان','Weights'],['⚽',7,'r','كورة','Ball'],['🎮',14,'r','يد تحكم','Controller'],['🛡️',30,'e','درع','Shield'],['⚔️',60,'e','سيفين','Swords'],['🏆',90,'l','كأس','Trophy'],['🔱',240,'l','رمح ذهبي','Trident']],
@@ -2739,7 +2738,7 @@ var AV3={
  fr:[['f0',0,'c','بدون','None'],['f1',7,'r','برونزي','Bronze'],['f2',30,'r','فضي','Silver'],['f3',90,'e','ذهبي','Gold'],['f4',180,'l','ماسي','Diamond'],['f5',365,'l','أسطوري','Legendary']]
 };
 var BG3={oasis:'linear-gradient(160deg,#cfe8dc,#8fc7ab)',sand:'linear-gradient(160deg,#f6e3c1,#ddb676)',sky:'linear-gradient(160deg,#dbe8fa,#9fbfe9)',mint:'linear-gradient(160deg,#e3f7ef,#b4e6d2)',night:'linear-gradient(160deg,#2a3b55,#111826)',sunset:'linear-gradient(160deg,#ffd08f,#ff7b6b)',ocean:'linear-gradient(160deg,#6fd3f2,#1a6fb0)',galaxy:'radial-gradient(circle at 50% 30%,#4a3480,#120d22)',gold:'radial-gradient(circle at 50% 35%,#fff1b8,#d9a441)',aurora:'linear-gradient(160deg,#1b2a4a,#2bd6a5 55%,#9b6bff)'};
-var AV3CAT=[['evo',['التطوّر','Evolution']],['col',['لون نواتك','Color']],['face',['التعبير','Expression']],['hat',['القبعة','Hat']],['eye',['النظارة','Eyewear']],['pose',['الحركة','Gesture']],['sideL',['غرض جنبك','Side item']],['fx',['التأثير','Effect']],['bg',['الخلفية','Background']],['fr',['الإطار','Frame']]];
+var AV3CAT=[['evo',['التطوّر','Evolution']],['col',['لون نواتك','Color']],['face',['التعبير','Expression']],['hat',['القبعة','Hat']],['eye',['النظارة','Eyewear']],['sideL',['غرض جنبك','Side item']],['fx',['التأثير','Effect']],['bg',['الخلفية','Background']],['fr',['الإطار','Frame']]];
 function evoFor(d){return Math.max(0,Math.floor((d||0)/5))}
 (function(){var L=[];Object.keys(AV3).forEach(function(k){AV3[k].forEach(function(x){if(x[1]>0)L.push(x)})});L.sort(function(a,b){return a[1]-b[1]});L.forEach(function(x,i){x[1]=(i+1)*5;x[2]=x[1]<=25?'c':x[1]<=90?'r':x[1]<=200?'e':'l'})})();
 function av3Def(){return {v:3,evo:'e1',col:'khalas',face:'smile',sp:'s1',pose:'',hat:'',eye:'',sideL:'',fx:'',bg:'oasis',fr:'f0'}}
@@ -2812,7 +2811,6 @@ function av3Html(c,sz){c=av3Clean(c);bg=BG3[c.bg]||BG3.oasis,pad=Math.max(2,Math
   o+=seedSvg(c);
   if(c.eye)o+=f3img(c.eye,'a3eye',P('50%',Y(94-37*sc),.76*.25*sc));
   if(c.hat)o+=f3img(c.hat,'a3hat',P('50%',Y(94-(L>=45?78:70)*sc),.76*.36*sc,'-78%'));
-  if(c.pose)o+=f3img(c.pose,'a3pose',P((50+.76*30*sc).toFixed(1)+'%',Y(94-22*sc),.2));
   if(c.sideL&&sz>=56)o+=f3img(c.sideL,'a3sl',P('17%',Y(84),.22));
   return o+'</span></span>'}
 /* صفحة الخزانة */
