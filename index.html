@@ -2432,7 +2432,7 @@ function wPlanv(){var W=S.wk,sp=WS.filter(function(x){return x[0]==W.sp})[0]||WS
 /* ========== الحساب والتشفير ==========
    لتفعيل الحسابات على السيرفر: حط رابط مشروع Supabase ومفتاح anon هنا.
    إذا تركتها فاضية، يشتغل التطبيق بحسابات محفوظة على هذا الجهاز بس. */
-var SB_URL='https://kpkcnithxxvfoeheokek.supabase.co',SB_KEY='sb_publishable_Da6Vc7oBi9JEgun5kUKQcA_SJ5JDrEf';
+var SB_URL='https://vtzwukzadmqqdvqmloqy.supabase.co',SB_KEY='sb_publishable_GaQof1gSxS52oGcC4LpOXQ_ufutOO3Q';
 /* رابط سيرفر المجلس الصوتي (Cloudflare Worker). فاضي = يتحدد من إعدادات المالك للتجربة. */
 var VC_URL='https://nakhlati-majlis.naklity299.workers.dev';
 /* حسابات المالك: أي حساب بهالإيميلات يصير أدمن كامل تلقائياً على الجهاز.
@@ -2540,7 +2540,7 @@ async function signup(){var e=$('ae').value.trim().toLowerCase(),p=$('ap').value
   if(!$('aok').checked)return fail(t('يجب الموافقة على التنبيه قبل المتابعة.','Please confirm the notice to continue.'));
   busy('ab',t('جارٍ تجهيز التشفير...','Setting up encryption...'));
   try{var k=await keysFor(e,p),raw=crypto.getRandomValues(new Uint8Array(32)),rc=rcode(),rk=await keysFor(e,rc);
-    if(ONLINE){var r=await sb('/auth/v1/signup',{email:e,password:k.auth});if(r.error)return fail(/registered|exists/i.test(r.error)?t('هذا البريد لديه حساب بالفعل. جرّب تسجيل الدخول.','This email already has an account. Try signing in.'):r.error);if(r.access_token)setSes(r);else U.confirm=1}
+    if(ONLINE){var r=await sb('/auth/v1/signup',{email:e,password:k.auth});if(r.error)return fail(/registered|exists/i.test(r.error)?t('هذا البريد لديه حساب بالفعل. جرّب تسجيل الدخول.','This email already has an account. Try signing in.'):r.error);if(r.access_token)setSes(r);else{var r2=await sb('/auth/v1/token?grant_type=password',{email:e,password:k.auth});if(r2&&r2.access_token)setSes(r2);else U.confirm=1}}
     var V={v:1,email:e,wpw:await seal(k.kek,raw),wrc:await seal(rk.kek,raw),created:Date.now()};
     K={dek:await aes(raw),raw:raw};setLv(V);U.unl=true;
     if(U.gS){S=U.gS;U.gS=null;localStorage.removeItem('nk_pin');await persist()}else if(U.pre){S=U.pre;U.pre=null;await persist()}var old=null;try{old=JSON.parse(localStorage.getItem('nk2'))}catch(x){}if(old&&old.item){S=old;delete S.pin;await persist()}localStorage.removeItem('nk2');
@@ -2554,10 +2554,11 @@ function rcv(){return '<div class="onb">'+topbar(null)+'<span class="bigic">'+ic
 function loginv(){var V=lv();return shell('','<h1 style="font-size:28px;margin:18px 0 4px">'+t('أهلاً بعودتك','Welcome back')+'</h1><p class="mut" style="margin-bottom:22px">'+t('سجّل الدخول ببريدك وكلمة المرور.','Sign in with your email and password.')+'</p>'+errv()+
   '<label for="ae">'+t('البريد الإلكتروني','Email')+'</label><input id="ae" type="email" autocomplete="email" inputmode="email" dir="ltr" value="'+esc(U.em||(V&&V.email)||'')+'">'+pwField('ap',t('كلمة المرور','Password'),'current-password')+
   '<button class="btn full" id="ab" style="margin-top:6px" onclick="login()">'+t('سجّل الدخول','Sign in')+'</button><p class="c" style="margin-top:16px"><button class="lnk" onclick="nav0(\'forgot\')">'+t('نسيت كلمة المرور؟','Forgot password?')+'</button></p><p class="c sm mut" style="margin-top:10px">'+t('ليس لديك حساب؟ ','No account? ')+'<button class="lnk" onclick="nav0(\'signup\')">'+t('أنشئ حساباً','Create one')+'</button></p>')}
+async function migAcc(e,a){var s=await sb('/auth/v1/signup',{email:e,password:a});if(s&&s.access_token)return s;return await sb('/auth/v1/token?grant_type=password',{email:e,password:a})}
 async function login(){var e=$('ae').value.trim().toLowerCase(),p=$('ap').value;U.em=e;if(!e||!p)return fail(t('اكتب البريد الإلكتروني وكلمة المرور.','Enter your email and password.'));busy('ab',t('جارٍ التحقق...','Checking...'));
   var bad=t('البريد الإلكتروني أو كلمة المرور غير صحيحة.','Wrong email or password.');
   try{var k=await keysFor(e,p),V=lv();
-    if(ONLINE){var r=await sb('/auth/v1/token?grant_type=password',{email:e,password:k.auth});if(r.error)return fail(/confirm/i.test(r.error)?t('أكّد بريدك من الرابط الذي وصلك، ثم سجّل الدخول.','Confirm your email from the link we sent, then sign in.'):r.status?bad:r.error);setSes(r);
+    if(ONLINE){var r=await sb('/auth/v1/token?grant_type=password',{email:e,password:k.auth});if(r.error&&V&&V.email==e){try{await unseal(k.kek,V.wpw);r=await migAcc(e,k.auth)}catch(x){}}if(r.error)return fail(/confirm/i.test(r.error)?t('أكّد بريدك من الرابط الذي وصلك، ثم سجّل الدخول.','Confirm your email from the link we sent, then sign in.'):r.status?bad:r.error);setSes(r);
       var row=await pull();if(row&&!(V&&V.email==e&&(V.upd||0)>(row.upd||0)))V=row;else if(!V||V.email!=e)return fail(t('لم نجد بيانات لهذا الحساب.','No data found for this account.'))}
     else if(!V||V.email!=e)return fail(t('لا يوجد حساب بهذا البريد على هذا الجهاز. إن كانت لديك نسخة احتياطية، فاستعدها من الشاشة الأولى.','No account with this email on this device. If you have a backup, restore it from the first screen.'));
     var raw;try{raw=await unseal(k.kek,V.wpw)}catch(x){return fail(bad)}
@@ -3109,6 +3110,7 @@ function reauth(){sheet('<h2>'+t('سجّل دخول','Sign in')+'</h2><p class="
 async function doReauth(){var V=lv(),p=$('rpw').value;if(!p||!V)return;$('rbt').disabled=true;$('rerr').textContent='';
   try{var k=await keysFor(V.email,p);try{await unseal(k.kek,V.wpw)}catch(x){$('rbt').disabled=false;$('rerr').textContent=t('كلمة المرور غلط.','Wrong password.');return}
     var r=await sb('/auth/v1/token?grant_type=password',{email:V.email,password:k.auth});
+    if(r.error)r=await migAcc(V.email,k.auth);
     if(r.error){$('rbt').disabled=false;$('rerr').textContent=/confirm/i.test(r.error)?t('لازم تأكد إيميلك أول، أو تطفي «Confirm email» في Supabase.','Confirm your email first, or turn off "Confirm email" in Supabase.'):r.error;return}
     setSes(r);try{localStorage.setItem('nk_rt',await seal(K.dek,te.encode(r.refresh_token)))}catch(y){}
     chkAdm();await profSync();NET.rt={};NET.lg=0;cs();go();toast(t('رجع الاتصال','Reconnected'))}catch(x){$('rbt').disabled=false;$('rerr').textContent=t('صار خطأ. جرّب مرة ثانية.','Something went wrong. Try again.')}}
