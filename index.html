@@ -527,6 +527,7 @@ a.btn,a.btn2{text-decoration:none}.mcard{display:block;width:100%;text-align:sta
 .a3r{position:absolute;top:6px;inset-inline-start:6px;font-size:9.5px;padding:1px 6px;border-radius:7px;background:var(--rc);color:#fff;font-weight:600}.a3nw{position:absolute;top:6px;inset-inline-end:6px;font-size:9.5px;padding:1px 6px;border-radius:7px;background:var(--red);color:#fff}
 .a3lk{font-size:10.5px;color:var(--mut)}.a3it.lk{opacity:.92}.a3it.lk .a3ic,.a3it.lk .a3{filter:saturate(.35) brightness(.9)}
 .a3ic{position:static!important;width:58px;height:58px;object-fit:contain}.a3sw{width:58px;height:58px;border-radius:50%;display:block}.a3pop{display:flex;justify-content:center;margin-top:14px;filter:drop-shadow(0 0 22px var(--rc))}.a3big{position:static!important;width:150px}
+.a3rays{transform-origin:50px 58px;animation:a3spin 14s linear infinite}.a3orb{transform-origin:50px 58px;animation:a3spin 9s linear infinite}@keyframes a3spin{to{transform:rotate(360deg)}}.a3pulse{animation:a3pl 2.6s ease-in-out infinite;transform-origin:50px 60px}@keyframes a3pl{0%,100%{opacity:.14}50%{opacity:.32}}.a3gem{animation:a3pl 1.8s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -2749,10 +2750,10 @@ var COL3={gold:['#F7D27A','#C8892F'],khalas:['#E9A55A','#8E5420'],ajwa:['#6B4232
 var A3N=0;
 function seedSvg(c){var id='s'+(++A3N),k=COL3[c.col]||COL3.khalas,dark=c.col=='ajwa'||c.col=='night',o='<svg class="a3body" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g'+id+'" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="'+k[0]+'"/><stop offset="1" stop-color="'+k[1]+'"/></radialGradient><linearGradient id="l'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7EDC8F"/><stop offset="1" stop-color="#2E8B57"/></linearGradient><linearGradient id="y'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A0"/><stop offset="1" stop-color="#C9921E"/></linearGradient>'+(c.col=='cosmic'?'<linearGradient id="c'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EF0FF"/><stop offset=".5" stop-color="#C6A8FF"/><stop offset="1" stop-color="#FF9FF3"/></linearGradient>':'')+'</defs>';
   o+='<ellipse cx="50" cy="95" rx="24" ry="3.5" fill="#000" opacity=".18"/>';
-  var ev=+(String(c.evo||'e1').slice(1))||1,sc=[.84,.9,.94,.97,1,1][ev-1],tf='translate('+(50-50*sc)+' '+(92-92*sc)+') scale('+sc+')';
-  if(ev>=6)for(var r=0;r<12;r++){var ang=r*30*Math.PI/180;o+='<path d="M50 58 L'+(50+Math.cos(ang-.08)*48)+' '+(58+Math.sin(ang-.08)*48)+' L'+(50+Math.cos(ang+.08)*48)+' '+(58+Math.sin(ang+.08)*48)+'Z" fill="#FFE29A" opacity=".22"/>'}
-  if(ev>=5)o+='<circle cx="50" cy="60" r="40" fill="#FFD36E" opacity=".18"/>';
-  if(ev>=4)o+='<g opacity=".95"><path d="M50 50 C30 40 12 46 4 62 C18 56 30 58 40 66Z" fill="url(#l'+id+')"/><path d="M50 50 C70 40 88 46 96 62 C82 56 70 58 60 66Z" fill="url(#l'+id+')"/><path d="M22 52 l-6 8 M30 50 l-5 9 M78 52 l6 8 M70 50 l5 9" stroke="#1F6B40" stroke-width="1.2"/></g>';
+  var ev=+(String(c.evo||'e1').slice(1))||1,sc=[.7,.8,.88,.94,.98,1][ev-1],tf='translate('+(50-50*sc)+' '+(92-92*sc)+') scale('+sc+')';
+  if(ev>=6){o+='<g class="a3rays">';for(var r=0;r<16;r++){var ang=r*22.5*Math.PI/180;o+='<path d="M50 58 L'+(50+Math.cos(ang-.07)*52)+' '+(58+Math.sin(ang-.07)*52)+' L'+(50+Math.cos(ang+.07)*52)+' '+(58+Math.sin(ang+.07)*52)+'Z" fill="#FFE29A" opacity=".3"/>'}o+='</g>'}
+  if(ev>=3)o+='<circle cx="50" cy="60" r="'+(ev>=5?44:38)+'" fill="'+(ev>=5?'#FFD36E':'#7EDC8F')+'" opacity="'+(ev>=5?.26:.16)+'" class="a3pulse"/>';
+  if(ev>=4){var wf=ev>=6?'url(#y'+id+')':'url(#l'+id+')',ws=ev>=6?1.15:1;o+='<g transform="translate(50 52) scale('+ws+') translate(-50 -52)"><path d="M50 50 C30 36 8 40 0 60 C16 52 30 56 40 66Z" fill="'+wf+'"/><path d="M50 50 C70 36 92 40 100 60 C84 52 70 56 60 66Z" fill="'+wf+'"/><path d="M48 54 C32 48 16 54 8 70 C22 64 34 66 42 72Z" fill="'+wf+'" opacity=".85"/><path d="M52 54 C68 48 84 54 92 70 C78 64 66 66 58 72Z" fill="'+wf+'" opacity=".85"/><path d="M20 48 l-6 9 M30 46 l-5 10 M80 48 l6 9 M70 46 l5 10" stroke="'+(ev>=6?'#B8860B':'#1F6B40')+'" stroke-width="1.3"/></g>'}
   o+='<g transform="'+tf+'">';
   var sp=c.sp,lf='url(#l'+id+')';if(sp=='s5')lf='url(#y'+id+')';
   if(sp=='s1')o+='<path d="M50 26 C49 18 52 12 58 9 C58 16 55 22 50 26Z" fill="'+lf+'"/><path d="M50 27 L50 21" stroke="#2E8B57" stroke-width="2" stroke-linecap="round"/>';
@@ -2760,9 +2761,12 @@ function seedSvg(c){var id='s'+(++A3N),k=COL3[c.col]||COL3.khalas,dark=c.col=='a
   if(sp=='s3'||sp=='s4'||sp=='s5'){var n=sp=='s3'?3:5,L=sp=='s3'?16:21;o+='<path d="M50 28 L50 '+(sp=='s3'?18:13)+'" stroke="'+(sp=='s5'?'#C9921E':'#8A5A2B')+'" stroke-width="3" stroke-linecap="round"/>';
     for(var i=0;i<n;i++){var a=(-70+140*i/(n-1))*Math.PI/180,x=50+Math.sin(a)*L,y=(sp=='s3'?18:13)-Math.cos(a)*L*.55+Math.abs(Math.sin(a))*6;o+='<path d="M50 '+(sp=='s3'?18:13)+' Q'+(50+Math.sin(a)*L*.5)+' '+((sp=='s3'?18:13)-L*.45)+' '+x+' '+y+' Q'+(50+Math.sin(a)*L*.45)+' '+((sp=='s3'?18:13)-L*.15)+' 50 '+(sp=='s3'?18:13)+'Z" fill="'+lf+'"/>'}
     if(sp=='s5')o+='<circle cx="46" cy="15" r="2.2" fill="#B5651D"/><circle cx="51" cy="16" r="2.2" fill="#B5651D"/><circle cx="55" cy="14.5" r="2.2" fill="#B5651D"/>'}
-  if(ev>=3)o+='<path d="M20 64 C10 60 6 52 8 46 C14 50 18 56 22 60Z" fill="url(#l'+id+')"/><path d="M80 64 C90 60 94 52 92 46 C86 50 82 56 78 60Z" fill="url(#l'+id+')"/>';
+  if(ev>=3)o+='<ellipse cx="40" cy="92" rx="7" ry="3.6" fill="'+(ev>=5?'#D9A441':'#5B3A1E')+'"/><ellipse cx="60" cy="92" rx="7" ry="3.6" fill="'+(ev>=5?'#D9A441':'#5B3A1E')+'"/><path d="M20 64 C8 60 3 50 6 42 C13 47 18 54 22 60Z" fill="url(#l'+id+')"/><path d="M80 64 C92 60 97 50 94 42 C87 47 82 54 78 60Z" fill="url(#l'+id+')"/>';
   o+='<path d="M50 24 C70 24 82 42 82 60 C82 80 68 92 50 92 C32 92 18 80 18 60 C18 42 30 24 50 24Z" fill="'+(c.col=='cosmic'?'url(#c'+id+')':'url(#g'+id+')')+'"/>';
-  if(ev>=4)o+='<path d="M22 74 Q50 82 78 74" stroke="'+(ev>=5?'#FFE29A':'rgba(0,0,0,.25)')+'" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="79" r="3.2" fill="'+(ev>=5?'#FFE29A':'#D9A441')+'"/>';
+  if(ev>=4)o+='<path d="M14 50 Q20 40 30 44 L28 54 Q20 52 14 50Z" fill="'+(ev>=5?'#F4C95D':'#8E8E99')+'" stroke="'+(ev>=5?'#B8860B':'#55555F')+'" stroke-width="1"/><path d="M86 50 Q80 40 70 44 L72 54 Q80 52 86 50Z" fill="'+(ev>=5?'#F4C95D':'#8E8E99')+'" stroke="'+(ev>=5?'#B8860B':'#55555F')+'" stroke-width="1"/><path d="M21 75 Q50 84 79 75" stroke="'+(ev>=5?'#FFE29A':'#3A2A1E')+'" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+  if(ev>=5)o+='<path d="M36 70 Q50 64 64 70 L62 80 Q50 84 38 80Z" fill="#F4C95D" stroke="#B8860B" stroke-width="1" opacity=".95"/>';
+  if(ev>=4)o+='<path d="M50 74 l4 5 -4 5 -4 -5z" fill="'+(ev>=6?'#7FDBFF':ev>=5?'#FF5C7A':'#D9A441')+'" stroke="#fff" stroke-width=".8" class="'+(ev>=5?'a3gem':'')+'"/>';
+  if(ev>=6)o+='<path d="M32 30 L36 18 L42 26 L50 12 L58 26 L64 18 L68 30 Q50 24 32 30Z" fill="url(#y'+id+')" stroke="#B8860B" stroke-width="1"/><circle cx="50" cy="18" r="2.4" fill="#7FDBFF"/>';
   if(ev>=5)o+='<path d="M30 40 q6 -6 12 -4 M62 36 q8 2 10 10 M26 62 q2 8 8 12 M74 62 q-2 8 -8 12" stroke="#FFF3C4" stroke-width="1.4" fill="none" opacity=".8" stroke-linecap="round"/>';
   o+='<path d="M50 30 C46 46 46 74 50 88" stroke="'+(dark?'rgba(255,255,255,.12)':'rgba(0,0,0,.14)')+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   o+='<ellipse cx="36" cy="40" rx="9" ry="6" fill="#fff" opacity=".38" transform="rotate(-25 36 40)"/><ellipse cx="31" cy="48" rx="2.4" ry="1.6" fill="#fff" opacity=".5"/>';
@@ -2780,7 +2784,9 @@ function seedSvg(c){var id='s'+(++A3N),k=COL3[c.col]||COL3.khalas,dark=c.col=='a
   else if(f=='wow')o+='<ellipse cx="50" cy="'+(my+1)+'" rx="3.2" ry="4" fill="#5A2316"/>';
   else o+='<path d="M42 '+(my-2)+' q8 11 16 0z" fill="#5A2316"/><path d="M45 '+(my+2.6)+' q5 3 10 0" fill="#FF7A8A"/>';
   if(ev>=2)o+='<path d="M66 34 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4 -3 -3 -1.4 3 -1.4z" fill="#fff" opacity=".85"/>';
-  return o+'</g></svg>'}
+  o+='</g>';
+  if(ev>=5){o+='<g class="a3orb">';for(var q=0;q<(ev>=6?8:5);q++){var aa=q*(360/(ev>=6?8:5))*Math.PI/180;o+='<circle cx="'+(50+Math.cos(aa)*44)+'" cy="'+(58+Math.sin(aa)*40)+'" r="'+(q%2?1.6:2.4)+'" fill="#FFF3C4"/>'}o+='</g>'}
+  return o+'</svg>'}
 function av3Html(c,sz){c=av3Clean(c);bg=BG3[c.bg]||BG3.oasis,pad=Math.max(2,Math.round(sz*.035)),o='';
   o+='<span class="a3 '+c.fr+'" style="width:'+sz+'px;height:'+sz+'px;padding:'+(c.fr=='f0'?0:pad)+'px"><span class="a3in" style="background:'+bg+'">';
   if(c.fx)o+=f3img(c.fx,'a3fx');
