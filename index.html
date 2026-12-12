@@ -2044,11 +2044,11 @@ async function vcPC(){if(VC.pc)return;var r=await vcS('new',{});if(!r.sessionId)
   VC.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
   VC.pc.ontrack=function(e){var a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');a.srcObject=new MediaStream([e.track]);a.className='vcau';document.body.appendChild(a);a.play().catch(function(){});e.track.onended=function(){a.remove()}}}
 async function vcPub(){if(VC.tx||!VC.pc)return;var s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){micHelp(e&&e.name);if(VC.role=='sp')vcW({t:'leave'});return}
-  VC.mic=s.getAudioTracks()[0];VC.tx=VC.pc.addTransceiver(VC.mic,{direction:'sendonly'});
+  VC.raw=s;VC.mic=vfxTrack(s);VC.tx=VC.pc.addTransceiver(VC.mic,{direction:'sendonly'});
   var of=await VC.pc.createOffer();await VC.pc.setLocalDescription(of);
   var r=await vcS('tracks',{sessionDescription:{type:'offer',sdp:VC.pc.localDescription.sdp},tracks:[{location:'local',mid:VC.tx.mid,trackName:'a'+Math.random().toString(36).slice(2,9)}]});
   if(!r.sessionDescription){vcUnpub();throw r}await VC.pc.setRemoteDescription(r.sessionDescription);vcRe()}
-function vcUnpub(){if(VC.mic){VC.mic.stop();VC.mic=null}if(VC.tx){try{VC.tx.sender.replaceTrack(null);VC.tx.direction='inactive'}catch(e){}VC.tx=null}VC.muted=false;vcRe()}
+function vcUnpub(){if(VC.raw){VC.raw.getTracks().forEach(function(x){x.stop()});VC.raw=null}vfxStop();if(VC.mic){VC.mic.stop();VC.mic=null}if(VC.tx){try{VC.tx.sender.replaceTrack(null);VC.tx.direction='inactive'}catch(e){}VC.tx=null}VC.muted=false;vcRe()}
 async function vcSync(){if(!VC.pc||!VC.st)return;var want=VC.st.mem.filter(function(x){return x.c!=VC.me&&x.sid&&x.tr&&!VC.subs[x.sid+'/'+x.tr]});
   for(var i=0;i<want.length;i++){var x=want[i],k=x.sid+'/'+x.tr;VC.subs[k]=1;
     var r=await vcS('tracks',{tracks:[{location:'remote',sessionId:x.sid,trackName:x.tr}]});
@@ -2064,7 +2064,7 @@ function vcRoomV(){var s=VC.st;if(!s)return '<div class="blk c" style="padding:3
   var h='<div class="blk"><p class="xs mut">'+t('المجلس','Majlis')+' · '+M.length+t(' في الداخل',' inside')+' · '+t('المتحدثون ','speakers ')+nsp+'/'+s.room.max+'</p><h2 style="font-size:20px;margin:4px 0 6px">'+esc(s.room.name)+'</h2>'+(VC.room&&VC.room.slice(0,2)=='g-'&&gaEnd()?'<p class="sm num" id="vct" style="color:var(--acc);margin-bottom:10px">'+gaLeft()+'</p>'+(mod?'<div class="row" style="margin-bottom:10px"><button class="btn2 mjb" onclick="gaExt(30)">'+t('+ نص ساعة','+30 min')+'</button><button class="btn2 mjb" onclick="gaExt(60)">'+t('+ ساعة','+1 hour')+'</button></div>':''):'<div style="height:6px"></div>')+(mod?'<button class="btn2 full red" style="margin-bottom:10px" onclick="vcEnd()">'+t('أغلق الجلسة الحين للكل','End the session now for everyone')+'</button>':'')+'<div class="row">';
   if(VC.role=='ls')h+=me.hand?'<button class="btn2 full" onclick="vcW({t:\'hand\',v:0})">⏳ '+t('بانتظار إذن المشرف… اضغط للإلغاء','Waiting for the host… tap to cancel')+'</button>':'<button class="btn full mjoff" onclick="vcW({t:\'hand\',v:1})">🔇 '+t('المايك مقفول · اضغط عشان تطلب الكلام','Mic off · tap to ask to speak')+'</button>';
   else h+=(!VC.mic?'<button class="btn full" onclick="vcMute()">🎤 '+t('شغّل المايك','Turn on mic')+'</button>':VC.muted?'<button class="btn full mjoff" onclick="vcMute()">🔇 '+t('المايك مقفول · اضغط للفتح','Mic off · tap to unmute')+'</button>':'<button class="btn full" onclick="vcMute()">🎤 '+t('المايك شغّال · اضغط للكتم','Mic on · tap to mute')+'</button>')+(VC.role=='sp'?'<button class="btn2 full" style="margin-top:8px" onclick="vcW({t:\'leave\'});vcUnpub()">'+t('عُد إلى الاستماع','Back to listening')+'</button>':'');
-  h+='</div>'+(VC.role!='ls'&&!VC.tx?'<p class="xs" style="color:var(--acc);margin-top:8px">'+t('جارٍ تشغيل الميكروفون...','Starting your mic...')+'</p>':'')+'</div>';
+  h+='</div>'+(VC.role!='ls'&&!VC.tx?'<p class="xs" style="color:var(--acc);margin-top:8px">'+t('جارٍ تشغيل الميكروفون...','Starting your mic...')+'</p>':'')+vfxBar()+'</div>';
   h+=sh(t('المنصة','On stage'))+'<div class="blk">'+stage.map(function(x){return who(x,mod&&x.role=='sp'?b(x.c,t('اكتمه','Mute'),'vcStop')+b(x.c,t('أخرجه','Remove'),'vcKick',1):'')}).join('')+'</div>';
   if(hands.length)h+=sh('✋ '+t('رفعوا أيديهم','Hands raised'),'<span class="sm mut num">'+hands.length+'</span>')+'<div class="blk">'+hands.map(function(x,i){return who(x,mod?b(x.c,t('اسمح له','Allow'),'vcAllow'):'<span class="xs mut num">#'+(i+1)+'</span>')}).join('')+'</div>';
   h+=sh(t('المستمعون','Listening'),'<span class="sm mut num">'+ls.length+'</span>')+'<div class="blk">'+(ls.length?ls.map(function(x){return who(x,mod&&x.c!=VC.me?b(x.c,t('أخرجه','Remove'),'vcKick',1):'')}).join(''):'<p class="sm mut">'+t('لا يوجد مستمعون بعد','No listeners yet')+'</p>')+'</div>';
@@ -2073,6 +2073,23 @@ function vcRoomV(){var s=VC.st;if(!s)return '<div class="blk c" style="padding:3
 function micHelp(n){var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),and=/Android/.test(navigator.userAgent);
   var st=n=='NotFoundError'?t('ما لقينا ميكروفون في جهازك.','No microphone was found on this device.'):ios?t('افتح الإعدادات ← Safari ← الميكروفون ← اسمح. أو اضغط «aA» في شريط العنوان ← إعدادات الموقع ← الميكروفون ← اسمح. وبعدها حدّث الصفحة.','Open Settings → Safari → Microphone → Allow, or tap “aA” in the address bar → Website Settings → Microphone → Allow, then reload.'):and?t('افتح إعدادات الجهاز ← التطبيقات ← Chrome ← الأذونات ← الميكروفون ← اسمح. وبعدها في Chrome اضغط القفل 🔒 جنب الرابط ← الأذونات ← الميكروفون ← اسمح، وحدّث الصفحة.','Open device Settings → Apps → Chrome → Permissions → Microphone → Allow. Then in Chrome tap the lock 🔒 next to the address → Permissions → Microphone → Allow, and reload.'):t('اضغط القفل 🔒 جنب الرابط ← الميكروفون ← اسمح، وحدّث الصفحة.','Click the lock 🔒 next to the address → Microphone → Allow, then reload.');
   sheet('<h2>'+t('الميكروفون مقفول','Microphone blocked')+'</h2><p class="sm mut" style="line-height:1.9">'+st+'</p><button class="btn full" style="margin-top:14px" onclick="cs();vcMute()">'+t('جرّب مرة ثانية','Try again')+'</button>')}
+/* تغيير الصوت: يتغير داخل الجهاز قبل لا يطلع */
+var VFX={ctx:null,nodes:null};
+function vfxMode(){return (S&&S.vfx)||'n'}
+function vfxStop(){try{if(VFX.nodes){VFX.nodes.forEach(function(n){try{n.disconnect()}catch(e){}})}}catch(e){}VFX.nodes=null}
+function vfxTrack(stream){var m=vfxMode();if(m=='n')return stream.getAudioTracks()[0];
+  try{var C=window.AudioContext||window.webkitAudioContext;VFX.ctx=VFX.ctx||new C();var ctx=VFX.ctx;if(ctx.state=='suspended')ctx.resume();vfxStop();
+    var src=ctx.createMediaStreamSource(stream),dst=ctx.createMediaStreamDestination(),sp=ctx.createScriptProcessor(2048,1,1),ratio=m=='d'?0.74:m=='h'?1.38:1.0,W=Math.round(ctx.sampleRate*0.05),N=W*4,buf=new Float32Array(N),w=0,ph=0,rt=0,rf=2*Math.PI*55/ctx.sampleRate;
+    sp.onaudioprocess=function(e){var x=e.inputBuffer.getChannelData(0),y=e.outputBuffer.getChannelData(0);
+      for(var i=0;i<x.length;i++){buf[w]=x[i];var o=0;
+        if(m=='r'){rt+=rf;o=x[i]*Math.sin(rt)*1.6}
+        else{for(var k=0;k<2;k++){var p=(ph+k*.5)%1,dl=p*W,rp=w-dl;while(rp<0)rp+=N;var i0=Math.floor(rp),fr=rp-i0,a=buf[i0%N],b=buf[(i0+1)%N],g=Math.sin(Math.PI*p);o+=(a+(b-a)*fr)*g*g}
+          ph+=(1-ratio)/W;if(ph>=1)ph-=1;if(ph<0)ph+=1}
+        y[i]=o;w=(w+1)%N}};
+    src.connect(sp);sp.connect(dst);VFX.nodes=[src,sp];return dst.stream.getAudioTracks()[0]}catch(e){console.log('vfx',e);return stream.getAudioTracks()[0]}}
+function vfxSet(m){S.vfx=m;save();if(VC.tx&&VC.raw){var en=VC.mic?VC.mic.enabled:true,old=VC.mic,nt=vfxTrack(VC.raw);nt.enabled=en;VC.tx.sender.replaceTrack(nt).catch(function(){});VC.mic=nt;if(old&&old!==nt&&VC.raw.getAudioTracks()[0]!==old)try{old.stop()}catch(e){}}buzz(15);vcRe()}
+function vfxBar(){var m=vfxMode(),O=[['n',t('صوتي الطبيعي','Natural')],['d',t('أثقل','Deeper')],['h',t('أنعم','Higher')],['r',t('روبوت','Robot')]];
+  return '<p class="xs mut" style="margin:12px 0 6px">'+t('غيّر صوتي (يتغير في جهازك قبل لا يسمعه أحد)','Change my voice (changed on your device before anyone hears it)')+'</p><div class="nbar" style="flex-wrap:wrap">'+O.map(function(o){return '<button class="chip'+(m==o[0]?' on':'')+'" onclick="vfxSet(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'}
 function vcAllow(c){vcW({t:'allow',c:c})}
 function vcStop(c){vcW({t:'stop',c:c})}
 function vcKick(c){sheet('<h2>'+t('إخراجه من المجلس؟','Remove from the majlis?')+'</h2><div class="row" style="margin-top:18px"><button class="btn" style="background:var(--red);color:#fff" onclick="vcW({t:\'kick\',c:\''+c+'\'});cs()">'+t('أخرجه','Remove')+'</button><button class="btn2" onclick="cs()">'+t('إلغاء','Cancel')+'</button></div>')}
