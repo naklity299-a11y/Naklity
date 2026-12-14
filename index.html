@@ -2174,7 +2174,22 @@ var MT=[
   ['b7',['تعلّم من الأسبوع','Learn from the week'],['راجع أسبوعك دون قسوة.','Review your week without harshness.'],[['ما الذي نجح معك هذا الأسبوع؟','What worked for you this week?'],['ماذا تريد أن تحسّن في الأسبوع القادم؟','What will you improve next week?']]],
   ['b8',['الامتنان','Gratitude'],['الامتنان يعيد إلى عينيك الأشياء الجميلة.','Gratitude brings good things back into view.'],[['3 أشياء تمتن لها اليوم','3 things you are grateful for today'],['شخص تمتن له، ولماذا','A person you are grateful for, and why']]]]}];
 var MTP=7;
-function mtAll(){var o={};MT.forEach(function(g){g.s.forEach(function(s){o[s[0]]=s})});return o}
+
+/* خطوات الخريطة حسب نوع العادة: الخطوات الخاصة بالإباحية تتبدّل للتدخين والجوال والباقي */
+var MTX={
+ s:{p1:[['نظّف مكانك','Clean your space'],['كل علبة أو ولّاعة أو فيب في متناولك باب مفتوح.','Every pack, lighter or vape within reach is an open door.'],[['وش رميت أو أبعدت من البيت والسيارة؟','What did you throw out or remove from home and car?'],['وش باقي تحتاج تتخلص منه؟','What is left to get rid of?']]],
+    p2:[['صعّب الشراء','Make buying hard'],['كل ما صار الشراء أصعب، صارت الرغبة أسهل تعدّي.','The harder it is to buy, the easier the urge passes.'],[['وين كنت تشتري عادة؟','Where did you usually buy?'],['وش بتسوي عشان تبعد عن هالمكان؟','What will you do to avoid that place?']]],
+    p3:[['اكسر الطقوس','Break the rituals'],['التدخين مربوط بلحظات: بعد الأكل، مع القهوة، في السيارة.','Smoking is tied to moments: after meals, with coffee, in the car.'],[['اكتب 3 لحظات تدخن فيها تلقائياً','Write 3 moments you smoke automatically'],['وش بتسوي بدالها في كل لحظة؟','What will you do instead in each?']]],
+    p5:[['احمِ نفسك بهدوء','Protect yourself quietly'],['ما تحتاج تعلن لأحد. قلّل الجلسات اللي الكل يدخن فيها، أو اطلع منها بدري.','No need to announce it. Spend less time where everyone smokes, or leave early.'],[['وين الجلسات اللي الكل يدخن فيها؟','Where are the sittings where everyone smokes?'],['وش بتقول لو عرضوا عليك؟','What will you say if they offer?']]],
+    p7:[['التدخين التلقائي','Autopilot smoking'],['أغلب السجاير تنشرب بدون ما تنتبه.','Most cigarettes are smoked without noticing.'],[['متى تلقى نفسك تدخن بدون تفكير؟','When do you catch yourself smoking without thinking?'],['شي تمسكه بيدك بداله (علك، قلم، ماء)','Something to hold instead (gum, pen, water)']]]},
+ d:{p2:[['حدود الاستخدام','Usage limits'],['فعّل مدة استخدام الجهاز، وحط حد يومي للتطبيق اللي يسحبك.','Turn on Screen Time and set a daily limit for the app that pulls you in.'],[['كم ساعة تبي تكون حدك اليومي؟','What daily limit do you want?'],['مين يقدر يحتفظ برمز القفل؟','Who can keep the lock code?']]],
+    p5:[['هدّي الإشعارات','Quiet the notifications'],['كل إشعار دعوة ترجع. سكّر إشعارات التطبيقات اللي ما تحتاجها.','Every notification is an invitation back. Turn off ones you do not need.'],[['أي تطبيقات سكّرت إشعاراتها؟','Which apps did you silence?'],['وش الإشعار الوحيد اللي تحتاجه فعلاً؟','Which notification do you truly need?']]]},
+ o:{p1:[['نظّف بيئتك','Clean your environment'],['كل شي يذكّرك بالعادة أو يسهّلها باب مفتوح.','Anything that reminds you of the habit or makes it easy is an open door.'],[['وش أبعدت أو شلت من حولك؟','What did you remove from around you?'],['هل باقي شي تحتاج تتخلص منه؟','Anything left to get rid of?']]],
+    p2:[['صعّب الوصول','Make access hard'],['كل خطوة زيادة بينك وبين العادة تعطيك فرصة تتراجع.','Every extra step between you and the habit gives you a chance to stop.'],[['وش الخطوات اللي بتحطها بينك وبينها؟','What steps will you put between you and it?'],['مين يقدر يساعدك فيها؟','Who can help you with it?']]],
+    p5:[['احمِ نفسك بهدوء','Protect yourself quietly'],['ما تحتاج تعلن لأحد. خفّف من الأماكن والأشخاص المرتبطين بالعادة.','No need to announce it. Spend less time with places and people tied to the habit.'],[['وين الأماكن أو مين الناس المرتبطين فيها؟','Which places or people are tied to it?'],['وش بتسوي بدالهم؟','What will you do instead?']]]}};
+MTX.g=MTX.d;
+function mtFix(st){var ty=S&&S.ty,o=MTX[ty]&&MTX[ty][st[0]];return o?[st[0],o[0],o[1],o[2]]:st}
+function mtAll(){var o={};MT.forEach(function(g){g.s.forEach(function(s){o[s[0]]=mtFix(s)})});return o}
 function mtDone(id){return !!(S.mt&&S.mt[id])}
 function mtCyc(){return Math.floor(Math.max(0,Date.now()-(S.first||S.start||Date.now()))/864e5/MTP)}
 function mtSet(){var k=mtCyc();S.mset=S.mset||{};if(S.mset.k!==k||!S.mset.g){var G=[];MT.forEach(function(g,gi){var L=g.s.length,ord=[];for(var i=0;i<L;i++)ord.push(g.s[(k*3+gi+i)%L][0]);
