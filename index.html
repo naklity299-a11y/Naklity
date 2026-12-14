@@ -540,6 +540,8 @@ a.btn,a.btn2{text-decoration:none}.mcard{display:block;width:100%;text-align:sta
 .csst{position:sticky;top:var(--toph,70px);z-index:5;box-shadow:0 6px 14px var(--bg)}
 .popt{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;margin:6px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf2,var(--sf));color:var(--ink);font-size:15px;text-align:start}.popt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 22%,transparent);transition:width .4s}[dir=rtl] .popt i{inset:0 0 0 auto}.popt span,.popt b{position:relative}.popt.on{border-color:var(--acc)}.popt.on span{color:var(--acc);font-weight:700}.rx{flex-wrap:wrap;gap:6px}.rxb{min-width:44px;font-size:15px}.rxb:disabled{opacity:.8}
 .crw{display:block;transform-origin:50% 95%}.scn .palm{cursor:pointer;transform-origin:50% 92%}.sway{animation:sway .9s ease-in-out}@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}55%{transform:rotate(2.2deg)}80%{transform:rotate(-1deg)}}.crhero span{cursor:pointer}
+.fint{margin-top:14px}.fir{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.fir:first-of-type{border-top:0}.fir span{font-size:24px;line-height:1.2}.fir p{margin:0;line-height:1.7;font-size:14px;color:var(--mut)}.fir b{display:block;color:var(--ink);font-size:15px}
+.wkc{display:flex;flex-direction:column;gap:4px;width:100%;text-align:start;margin-top:14px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
 </style>
 </head>
 <body>
@@ -1950,6 +1952,25 @@ function crSvg(st,sz,bare){var b='',bg=['#2A2418','#1E3326','#1C3A2C','#203A30',
   return '<svg class="crs'+(bare?'':' crb')+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" role="img" aria-label="'+esc(tx(CRS[st].n))+'">'+(bare?'':'<circle cx="32" cy="32" r="32" fill="'+bg+'"/>')+b+'</svg>'}
 
 
+
+/* تعريف سريع بالنخلة والفسيلة والمزارع: يطلع مرة وحدة ويقدر يسكّره */
+
+/* ملخص الأسبوع: أخطر وقت، أكثر محفّز، نسبة المقاومة (من سجل الرغبات، آخر 30 يوم) */
+function wkInsight(){var t0=Date.now()-30*864e5,U2=(S.urges||[]).filter(function(x){return x.t>=t0});
+  var h=sh(t('وش تعلّمنا عنك','What we learned about you'));
+  if(U2.length<3)return h+'<div class="blk"><p class="mut" style="line-height:1.8">'+t('سجّل رغباتك من زر «سجّل رغبة»، وبعد 3 تسجيلات بيطلع لك هني أخطر وقت عندك وأكثر شي يحرّكك.','Log your urges. After 3 logs you will see your riskiest time and top trigger here.')+'</p></div>';
+  var hb=[0,0,0,0,0,0],HB=[[t('الفجر','Dawn'),'0–6'],[t('الصبح','Morning'),'6–10'],[t('الظهر','Midday'),'10–14'],[t('العصر','Afternoon'),'14–18'],[t('المغرب والعشا','Evening'),'18–22'],[t('آخر الليل','Late night'),'22–24']],tr={},rs=0;
+  U2.forEach(function(x){var hr=new Date(x.t).getHours();hb[hr<6?0:hr<10?1:hr<14?2:hr<18?3:hr<22?4:5]++;if(x.tr!=null&&x.tr>=0)tr[x.tr]=(tr[x.tr]||0)+1;if(x.r)rs++});
+  var bi=hb.indexOf(Math.max.apply(null,hb)),tk=Object.keys(tr).sort(function(a,b){return tr[b]-tr[a]})[0],pc=Math.round(rs/U2.length*100);
+  var R=[['🕐',t('أخطر وقت عندك','Your riskiest time'),HB[bi][0]+' ('+HB[bi][1]+')',t('جهّز خطتك قبل هالوقت: الجوال برا الغرفة، أو اطلع، أو كلّم أحد.','Prepare before this time: phone out of the room, go out, or call someone.')]];
+  if(tk!=null&&TR[tk])R.push(['⚡',t('أكثر شي يحرّكك','Your top trigger'),tx(TR[tk]),t('لما تحس فيه، اعرف إن الرغبة جاية وافتح الطوارئ بدري.','When you feel it, know the urge is coming and open SOS early.')]);
+  R.push(['🛡️',t('قاومت','You resisted'),pc+'%',pc>=70?t('ما شاء الله، أغلب المرات تغلبها.','You win most of the time.'):t('كل مرة تقاوم فيها تقوّي عضلة الصبر.','Every time you resist builds your patience.')]);
+  return h+'<div class="blk">'+R.map(function(r,i){return '<div class="fir"'+(i?'':' style="border-top:0"')+'><span>'+r[0]+'</span><p><b>'+r[1]+': '+esc(r[2])+'</b>'+r[3]+'</p></div>'}).join('')+'<p class="xs mut" style="margin-top:8px">'+t('من آخر 30 يوم · ','Last 30 days · ')+U2.length+t(' تسجيل',' logs')+'</p></div>'}
+function wkCard(){var d=new Date();if(d.getDay()!=5||S.wkSeen==dk())return '';return '<button class="blk wkc" onclick="S.wkSeen=dk();save();op(\'week\')"><b>📊 '+t('ملخص أسبوعك جاهز','Your weekly summary is ready')+'</b><span class="sm mut">'+t('شوف وش أنجزت، وأخطر وقت عندك.','See your wins and riskiest time.')+'</span></button>'}
+function farmIntro(){if(S.chx)return '';var R=[['🌴',t('نخلتك','Your palm'),t('هي عدّاد أيامك. تكبر كل يوم نظيف، وتسقيها كل صباح.','It is your day counter. It grows each clean day, and you water it every morning.')],
+  ['🌱',t('الفسيلة','The sprout'),t('رفيقتك اللي جنب النخلة. تتطور بمراحل كبيرة مع مجموع أيامك، وطق عليها تسلّم عليك.','Your companion beside the palm. It evolves in big stages with your total days. Tap it to say hi.')],
+  ['🧑‍🌾',t('المزارع','The farmer'),t('صورتك اللي يشوفها الناس في المجتمع. كل 5 أيام تنفتح لك قطعة جديدة، ومزرعته تكبر.','Your picture in the community. Every 5 days a new item unlocks and the farm grows.')]];
+  return '<div class="blk fint"><div class="sl"><b>'+t('تعرّف على مزرعتك','Meet your farm')+'</b><button class="lnk xs" onclick="S.chx=1;save();go()">'+t('فهمت','Got it')+'</button></div>'+R.map(function(r){return '<div class="fir"><span>'+r[0]+'</span><p><b>'+r[1]+'</b>'+r[2]+'</p></div>'}).join('')+'</div>'}
 function crSheet(){var tot=cleanTotal(),st=crStage(tot);sheet('<h2>'+t('رحلة رفيقك','Your companion\'s journey')+'</h2><p class="mut sm" style="margin-bottom:14px;line-height:1.7">'+t('رفيقك يتطور مع كل يوم نظيف تعيشه. الانتكاسة لا تعيده إلى البداية، بل توقف نموه يوماً واحداً.','Your companion grows with every clean day you live. A relapse does not send it back to the start. It only pauses its growth for a day.')+'</p><div class="crpath">'+
   CRS.map(function(c,i){var ok=i<=st||U.all;return '<div class="'+(i==st?'on ':'')+(ok?'':'lk')+'">'+crSvg(i,64)+'<b>'+tx(c.n)+'</b><small>'+(i==0?t('البداية','Start'):nD(c.d))+'</small></div>'}).join('')+'</div><p class="xs mut" style="margin-top:14px">'+t('مجموع أيامك النظيفة: ','Total clean days: ')+'<b style="color:var(--ink)">'+tot+'</b></p>')}
 function crCheck(){var st=crStage(cleanTotal());if(S.cst==null){S.cst=st;save();return}if(st>S.cst){S.cst=st;save();setTimeout(function(){buzz([20,40,20]);
@@ -3306,6 +3327,8 @@ function home(){setTimeout(av3Check,900);plCheck();crCheck();rkCheck();avCheck()
   if(MS.indexOf(fl)>-1){if(S.cel!=fl){S.cel=fl;save()}h+='<div class="cel" style="margin-top:12px"><b>'+t('مبارك، وصلت إلى محطة ','Congratulations, you reached ')+tx(MSN[fl])+'</b><p class="sm mut" style="margin-top:2px">'+t('نخلتك تكبر معك. أكمل.','Your palm grows with you. Keep going.')+' <button class="lnk sm" onclick="op(\'sci\')">'+t('ماذا تغيّر فيك؟','What changed in you?')+'</button></p></div>'}
   h+='<div class="hero"'+(GR?' ontouchstart="tkTs(event)" ontouchend="tkTe(event)"':'')+'><div class="glow"'+(GR?' style="background:radial-gradient(60% 55% at 50% 45%,'+['rgba(217,164,65,.18)','rgba(91,163,111,.22)','rgba(111,179,242,.2)','rgba(198,168,255,.2)','rgba(255,138,128,.18)'][S.ti%5]+',transparent 70%)"':'')+'></div><span class="stage">'+tx(PLV[plv(d)])+'</span><div class="scn">'+palm(d,S.wt==dk())+(S.wt==dk()?'<span class="wdrop" aria-hidden="true">'+ic('drop','ic s')+'</span>':'')+'<button class="crhero" onclick="crTap(this)" aria-label="'+t('رفيقك','Your companion')+'"><i class="crw">'+crSvg(crStage(cleanTotal()),78,1)+'</i><span onclick="event.stopPropagation();crSheet()">'+tx(CRS[crStage(cleanTotal())].n)+'</span></button></div><div class="count num">'+fl+'</div><p>'+(LG=='en'?(fl==1?'day':'days')+' · '+esc(tkName()):(fl<=1?'يوم':fl==2?'يومان':fl<=10?'أيام':'يوماً')+' · '+esc(tkName()))+'</p><span class="timer num" dir="ltr" id="tt"></span><p class="started">'+t('بدأت يوم ','Started ')+dLong(S.start)+' '+new Date(S.start).getFullYear()+'</p>'+plNext()+'</div>';
   h+=intentLine();
+  h+=farmIntro();
+  h+=wkCard();
   var wk='',t0=sod(Date.now());
   for(var i=6;i>=0;i--){var x=t0-i*864e5,st=dSt(x),cls=st+(i==0?' td':'');wk+='<div class="'+cls+'">'+tx(DAYS[new Date(x).getDay()])+'<b class="num">'+new Date(x).getDate()+'</b><i>'+(st=='ok'?ic('tick','ic s'):st=='rl'?'<span class="rdot"></span>':'')+'</i></div>'}
   h+='<div class="week" aria-label="'+t('آخر 7 أيام','Last 7 days')+'">'+wk+'</div>';
@@ -3453,6 +3476,7 @@ function weekv(){var t0=sod(Date.now())-6*864e5,inW=function(x){return x>=t0},cl
   h+='<div class="kp">'+[[cleanTotal(),t('مجموع الأيام النظيفة','clean days total')],[Math.floor(d*S.hrs),t('ساعات التعافي','recovery hours')],[myBest(),t('أطول فترة','longest streak')]].map(function(x){return '<div class="blk"><b class="num">'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>';
   var W=[];if(rs)W.push(t('قاومت ','You resisted ')+rs+t(' رغبة',rs==1?' urge':' urges'));if(wn)W.push(t('سقيت نخلتك ','You watered your palm ')+wn+t(' مرات',' times'));if(pl)W.push(t('تعهدت ','You pledged ')+pl+t(' مرات',' times'));if(steps)W.push(t('أنجزت ','You finished ')+steps+t(' خطوات في الخريطة',' map steps'));
   h+=sh(t('إنجازات الأسبوع','This week\'s wins'))+'<div class="blk">'+(W.length?W.map(function(x){return '<p style="padding:6px 0;display:flex;gap:10px;align-items:center"><span style="color:var(--grn)">'+ic('tick','ic s')+'</span>'+x+'</p>'}).join(''):'<p class="mut">'+t('كل ما تفعله هذا الأسبوع سيظهر هنا: السقي، والتعهد، والرغبات التي قاومتها، والخطوات التي أنجزتها.','Everything you do this week shows here.')+'</p>')+'</div>';
+  h+=wkInsight();
   if(nx)h+=sh(t('القادم','Up next'))+'<div class="blk"><div class="next"><b>'+tx(MSN[nx])+'</b><div class="bar"><i style="width:'+Math.round(pc*100)+'%"></i></div><span class="sm mut">'+t('باقي ','')+Math.ceil(nx-d)+t('',' left')+'</span></div></div>';
   return h}
 /* ========== يومي ========== */
