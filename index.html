@@ -537,6 +537,8 @@ a.btn,a.btn2{text-decoration:none}.mcard{display:block;width:100%;text-align:sta
 .tksw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;background:var(--sf);border-radius:18px;padding:6px}.tkswm{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}.tkswm b{font-size:17px}.tkdots{display:flex;gap:5px}.tkdots i{width:6px;height:6px;border-radius:50%;background:var(--sf2)}.tkdots i.on{background:var(--acc);width:16px;border-radius:4px}
 .hero.tkin{animation:tkin .42s ease-out}@keyframes tkin{from{opacity:.2;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .obsc{display:block;width:220px;height:138px;margin:4px auto 0}.obfr{animation:obfr .5s ease-out both;transform-origin:120px 100px}@keyframes obfr{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}.hold{position:relative;overflow:hidden;width:100%;height:58px;border:0;border-radius:18px;background:color-mix(in srgb,var(--acc) 22%,var(--sf));color:var(--ink);font-size:16px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none}.hold i{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .05s linear}.hold span{position:relative}.hold.on{transform:scale(.98)}.hold.done{background:var(--acc)}.frond{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px 4px 14px 4px;background:color-mix(in srgb,#3E9B5A 22%,transparent);color:var(--ink);font-size:13.5px}.frond:before{content:'🌿'}.goalc{margin-top:16px}.intl{text-align:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.csst{position:sticky;top:var(--toph,70px);z-index:5;box-shadow:0 6px 14px var(--bg)}
+.popt{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;margin:6px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--sf2,var(--sf));color:var(--ink);font-size:15px;text-align:start}.popt i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--acc) 22%,transparent);transition:width .4s}[dir=rtl] .popt i{inset:0 0 0 auto}.popt span,.popt b{position:relative}.popt.on{border-color:var(--acc)}.popt.on span{color:var(--acc);font-weight:700}.rx{flex-wrap:wrap;gap:6px}.rxb{min-width:44px;font-size:15px}.rxb:disabled{opacity:.8}
 </style>
 </head>
 <body>
@@ -3106,7 +3108,8 @@ var TABS={home:function(){return [S.pname?t('نخلة ','')+esc(S.pname):t('نخ
 var PG={sci:[['ماذا يحدث لك؟','What is happening to you?'],function(){return sciv()}],alt:[['بديلي','My alternative'],function(){return altv()}],tracks:[['مساراتي','My paths'],function(){return tkv()}],tkadd:[['مسار جديد','New path'],function(){return tkaddv()}],majlis:[['المجلس الصوتي','Voice majlis'],function(){return majv()}],priv:[['كيف نحمي بياناتك','How we protect you'],function(){return priv()}],theme:[['الألوان','Colors'],themep],set:[['الإعدادات','Settings'],setp],help:[['مساعد نخلتي','Nakhlati assistant'],help],rules:[['قوانين المجتمع','Community rules'],rules],
   vent:[['فضفضة','Journal'],vent],letters:[['رسائل لنفسك','Letters to yourself'],letters],plan:[['خطة منع الانتكاس','Relapse prevention plan'],plan],lib:[['المكتبة','Library'],lib],sess:[['ملاحظات الجلسات','Session notes'],sessp],dua:[['الدعاء','Prayers'],function(){return duav()}],hist:[['سجلّك','Your history'],hist],
   notes:[['دفتري','Notebook'],notesv],note:[['ملاحظة','Note'],notev],map:[['خريطة التعافي','Recovery map'],mapv],mtask:[['خطوة','Step'],function(){return mtv()}],urges:[['سجل الرغبات','Urge log'],urgesv],week:[['إنجازاتك','Achievements'],weekv],book:[['ملخص كتاب','Book summary'],bookv],rbook:[['كتاب','Book'],rbookv],rchap:[['قراءة','Reading'],rchapv],admin:[['لوحة الإدارة','Admin panel'],adminv],avatar:[['شكلك','Your look'],function(){return av3Page()}]};
-function go(){
+function tophSet(){var h=document.getElementById('top');if(h&&!h.hidden)document.documentElement.style.setProperty('--toph',h.offsetHeight+'px')}addEventListener('resize',tophSet);
+function go(){setTimeout(tophSet,0);
   var a=$('app'),n=$('nav'),tp=$('top');
   var bare=function(h){tp.hidden=true;n.hidden=true;applyT();a.innerHTML=h};
   if(U.disg)return bare(calcv());
@@ -3521,7 +3524,7 @@ function adg(){var x=$('ng').value.trim();if(!x)return;S.gl.push({a:x,e:x});save
 function dg(i){S.gl.splice(i,1);for(var k in S.goals)S.goals[k]=S.goals[k].filter(function(x){return x!=i}).map(function(x){return x>i?x-1:x});save();go()}
 
 /* ========== المجتمع ========== */
-function comm(){if(isGuest())return annv()+guestLock();return annv()+seg('cs',[['days',t('المحادثة العامة','Public chat')],['grp',t('مجموعتي','My group')],['pos',t('الإيجابية','Positivity')]])+(U.cs=='days'?dayv():U.cs=='grp'?grpv():posv())}
+function comm(){if(isGuest())return annv()+guestLock();return annv()+seg('cs',[['days',t('المحادثة العامة','Public chat')],['grp',t('مجموعتي','My group')],['pos',t('الإيجابية','Positivity')]],'seg csst')+(U.cs=='days'?dayv():U.cs=='grp'?grpv():posv())}
 function nz(x){return x.replace(/[ً-ْـ]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/(\d)[\s.\-]+(?=\d)/g,'$1').toLowerCase()}
 function mod(x){var n=nz(x),w=function(a){return a.some(function(y){return n.indexOf(y)>-1})};
   if(w(['سكس','نيك','بورن','xxx','sex','porn','nude','عاري','فيديو جنسي','في الخاص','كلمني خاص','تعال خاص','رقمك','ارسل صورتك','ابغى بنت','ابي بنت','نتعرف','تعارف','dm me']))return {s:3,m:t('هذا النوع من الكلام ممنوع هنا، فهدفنا جميعاً التعافي. أُوقف حسابك 24 ساعة، وإذا تكرر سيُحظر نهائياً.','This kind of content is not allowed here. We are all here to recover. Your account is paused for 24 hours, and repeating it means a permanent ban.')};
@@ -3591,14 +3594,62 @@ function grpv(){if(live())return netGrpv();var h='<div style="display:flex;align
   if(U.gs=='voice')return h+voice();
   if(U.gs=='palm')return h+gpalmv();
   return h+gpins()+chat('gfeed')}
-function pc(p,k,w,lab,x){if(S.hid&&S.hid.indexOf(k)>-1)return '';return '<div class="post"><div class="hd">'+av(w)+'<div><b class="sm">'+nm(w)+'</b>'+(k[0]=='d'?' <span class="tag">'+t('تجريبي','demo')+'</span>':'')+(x?'<div class="xs mut">'+rel(x)+'</div>':'')+'</div></div><p style="line-height:1.8">'+esc(p)+'</p><div class="ft"><button class="chip" onclick="lk(\''+k+'\')">'+(lab||t('أعجبني','Like'))+' <span class="num">'+((S.likes[k]||0)+(k[0]=='d'?12:0))+'</span></button>'+(k[0]=='d'?'<button class="chip" onclick="S.hid=(S.hid||[]).concat(\''+k+'\');save();go()">'+t('إخفاء','Hide')+'</button>':'')+'</div></div>'}
-function lk(k){S.likes[k]=(S.likes[k]||0)+1;save();go()}
+function pc(p,k,w,lab,x,own){if(S.hid&&S.hid.indexOf(k)>-1)return '';return '<div class="post"><div class="hd">'+av(w)+'<div><b class="sm">'+nm(w)+'</b>'+(k[0]=='d'?' <span class="tag">'+t('تجريبي','demo')+'</span>':'')+(x?'<div class="xs mut">'+rel(x)+'</div>':'')+'</div></div><p style="line-height:1.8">'+esc(p)+'</p><div class="ft">'+(own?'':'<button class="chip'+(S.likes[k]?' on':'')+'" onclick="lk(\''+k+'\')">'+(S.likes[k]?'❤️ ':'🤍 ')+(lab||t('أعجبني','Like'))+' <span class="num">'+((S.likes[k]?1:0)+(k[0]=='d'?12:0))+'</span></button>')+(k[0]=='d'?'<button class="chip" onclick="S.hid=(S.hid||[]).concat(\''+k+'\');save();go()">'+t('إخفاء','Hide')+'</button>':'')+'</div></div>'}
+function lk(k){S.likes[k]=S.likes[k]?0:1;if(S.likes[k])buzz&&buzz(10);save();go()}
 function ap(a,id){var x=$(id).value.trim();if(!x)return;var m=U.admin?{s:0}:mod(x);if(m.s){toast(t('لم يُنشر: فيه كلام مخالف للقوانين','Not posted: it breaks the rules'));return}S[a].push({x:x,t:Date.now()});save();go()}
 function px(p){return typeof p=='string'?{x:p,t:0}:p}
-function posv(){var h='<div class="blk"><p class="sm mut">'+t('سؤال اليوم','Question of the day')+'</p><p class="b" style="font-size:17px;margin:4px 0 10px">'+t('ما الشيء الصغير الذي أسعدك اليوم؟','What small thing made you happy today?')+'</p><textarea id="pp" rows="3" placeholder="'+t('شارك كلمة تشجّع غيرك','Share a word that encourages others')+'"></textarea><button class="btn full" onclick="ap(\'pos\',\'pp\')">'+t('انشر باسم ','Post as ')+esc(nick())+'</button></div><div style="margin-top:14px">';
-  S.pos.slice().reverse().forEach(function(p,i){p=px(p);h+=pc(p.x,'p'+(S.pos.length-1-i),nick(),'',p.t)});if(!realNet())PO.forEach(function(p,i){h+=pc(tx(p),'d'+i,SU[(i+2)%SU.length],'',Date.now()-(i+1)*5*36e5)});return h+'</div>'}
+/* ========== الإيجابية: منشورات للكل + تفاعلات + تصويت المشرف ========== */
+var PV={posts:null,re:[],polls:[],votes:[],busy:0},PEM=['❤️','👏','💪','🤲','🌱'];
+async function pvLoad(){if(!live()||PV.busy)return;PV.busy=1;try{await tok();
+  var P=await q('pposts?select=id,user_id,nick,body,created_at&order=id.desc&limit=60'),L=await q('polls?select=id,q,opts,closed,created_at&order=id.desc&limit=5');
+  PV.posts=Array.isArray(P)?P:[];PV.polls=Array.isArray(L)?L:[];
+  var ids=PV.posts.map(function(p){return p.id}),pids=PV.polls.map(function(p){return p.id});
+  PV.re=ids.length?(await q('preacts?select=post_id,user_id,emoji&post_id=in.('+ids.join(',')+')'))||[]:[];
+  PV.votes=pids.length?(await q('poll_votes?select=poll_id,user_id,opt&poll_id=in.('+pids.join(',')+')'))||[]:[];
+  if(!Array.isArray(PV.re))PV.re=[];if(!Array.isArray(PV.votes))PV.votes=[];
+  pavLoad(PV.posts.map(function(p){return {uid:p.user_id}}))}catch(e){if(!PV.posts)PV.posts=[]}PV.busy=0;if(U.tab=='comm'&&U.cs=='pos'&&!U.st.length)go()}
+function pvSend(){var el=$('pp'),x=(el&&el.value||'').trim();if(!x)return;var m=U.admin?{s:0}:mod(x);if(m.s)return toast(t('ما انتشر: فيه كلام مخالف للقوانين','Not posted: it breaks the rules'));
+  if(!live()){if(realNet())return reauth();S.pos.push({x:x,t:Date.now()});U.ppd='';save();go();return}
+  $('ppb').disabled=true;tok().then(function(){return q('pposts',{body:x},'POST')}).then(function(r){var b=$('ppb');if(b)b.disabled=false;
+    if(r&&(r.error||r.message||r.code)){return toast(/slow/.test(JSON.stringify(r))?t('نشرت وايد، جرّب بعد شوي','You posted a lot, try later'):t('ما انتشر، جرّب مرة ثانية','Not posted, try again'))}
+    U.ppd='';buzz(20);toast(t('انتشرت كلمتك 🌱','Posted 🌱'));pvLoad()})}
+function pvMine(pid){var me=SES&&SES.uid,r=PV.re.filter(function(x){return x.post_id==pid&&x.user_id==me})[0];return r&&r.emoji}
+function pvReact(pid,e){if(!live())return;var p=PV.posts.filter(function(x){return x.id==pid})[0];if(!p||p.user_id==SES.uid)return;var cur=pvMine(pid);
+  PV.re=PV.re.filter(function(x){return !(x.post_id==pid&&x.user_id==SES.uid)});
+  if(cur!=e){PV.re.push({post_id:pid,user_id:SES.uid,emoji:e});buzz(10)}go();
+  tok().then(function(){return cur==e?q('preacts?post_id=eq.'+pid+'&user_id=eq.'+SES.uid,null,'DELETE'):q('preacts?on_conflict=post_id,user_id',{post_id:pid,emoji:e},'POST',{Prefer:'resolution=merge-duplicates'})}).then(function(r){if(r&&(r.code||r.message))pvLoad()})}
+async function pvRm(pid){await tok();await q('pposts?id=eq.'+pid,null,'DELETE');PV.posts=PV.posts.filter(function(x){return x.id!=pid});go()}
+function pvVote(pl,o){if(!live())return;var P=PV.polls.filter(function(x){return x.id==pl})[0];if(!P||P.closed)return;var me=SES.uid,cur=PV.votes.filter(function(v){return v.poll_id==pl&&v.user_id==me})[0];
+  PV.votes=PV.votes.filter(function(v){return !(v.poll_id==pl&&v.user_id==me)});var off=cur&&cur.opt==o;if(!off){PV.votes.push({poll_id:pl,user_id:me,opt:o});buzz(15)}go();
+  tok().then(function(){return off?q('poll_votes?poll_id=eq.'+pl+'&user_id=eq.'+me,null,'DELETE'):q('poll_votes?on_conflict=poll_id,user_id',{poll_id:pl,opt:o},'POST',{Prefer:'resolution=merge-duplicates'})}).then(function(r){if(r&&(r.code||r.message))pvLoad()})}
+function pollSheet(){var h='<h2>'+t('تصويت جديد','New poll')+'</h2><label for="plq">'+t('السؤال','Question')+'</label><input id="plq" maxlength="200" placeholder="'+t('مثلاً: وش الموضوع اللي تبونه في التجمّع الجاي؟','e.g. Which topic for the next gathering?')+'">';
+  for(var i=0;i<4;i++)h+='<label for="plo'+i+'">'+t('الخيار ','Option ')+(i+1)+(i>1?' <span class="xs mut">('+t('اختياري','optional')+')</span>':'')+'</label><input id="plo'+i+'" maxlength="80">';
+  sheet(h+'<button class="btn full" id="plb" onclick="pollSave()">'+t('انشر التصويت','Publish poll')+'</button>')}
+async function pollSave(){var qv=($('plq').value||'').trim(),o=[];for(var i=0;i<4;i++){var v=($('plo'+i).value||'').trim();if(v)o.push(v)}
+  if(qv.length<2)return toast(t('اكتب السؤال','Write the question'));if(o.length<2)return toast(t('حط خيارين على الأقل','Add at least two options'));
+  $('plb').disabled=true;await tok();var r=await q('polls',{q:qv,opts:o},'POST');if(r&&(r.code||r.message)){$('plb').disabled=false;return toast(t('ما انتشر التصويت','Poll not published'))}cs();toast(t('انتشر التصويت 🗳️','Poll published 🗳️'));pvLoad()}
+async function pollSet(id,a){await tok();if(a=='del')await q('polls?id=eq.'+id,null,'DELETE');else await q('polls?id=eq.'+id,{closed:a=='close'},'PATCH');pvLoad()}
+function pollCard(P){var me=SES&&SES.uid,V=PV.votes.filter(function(v){return v.poll_id==P.id}),n=V.length,mv=V.filter(function(v){return v.user_id==me})[0],show=mv||P.closed||U.isAdm||U.admin;
+  var h='<div class="blk poll"><p class="xs mut">🗳️ '+t('تصويت من المشرف','Poll from the moderators')+(P.closed?' · '+t('مغلق','closed'):'')+'</p><p class="b" style="font-size:16.5px;margin:4px 0 10px;line-height:1.6">'+esc(P.q)+'</p>';
+  P.opts.forEach(function(o,i){var c=V.filter(function(v){return v.opt==i}).length,pc=n?Math.round(c/n*100):0,on=mv&&mv.opt==i;
+    h+='<button class="popt'+(on?' on':'')+'"'+(P.closed?' disabled':'')+' onclick="pvVote('+P.id+','+i+')">'+(show?'<i style="width:'+pc+'%"></i>':'')+'<span>'+(on?'✓ ':'')+esc(o)+'</span>'+(show?'<b class="num">'+pc+'%</b>':'')+'</button>'});
+  h+='<p class="xs mut" style="margin-top:8px">'+n+' '+t('صوت','votes')+(mv&&!P.closed?' · '+t('تقدر تغيّر اختيارك','you can change your vote'):'')+(!mv&&!P.closed?' · '+t('اختار عشان تشوف النتيجة','vote to see results'):'')+'</p>';
+  if(U.isAdm||U.admin)h+='<div class="wrap" style="margin-top:8px"><button class="chip" onclick="pollSet('+P.id+',\''+(P.closed?'open':'close')+'\')">'+(P.closed?t('افتحه','Reopen'):t('أغلق التصويت','Close poll'))+'</button><button class="chip" style="color:var(--bad)" onclick="pollSet('+P.id+',\'del\')">'+t('احذف','Delete')+'</button></div>';
+  return h+'</div>'}
+function ppCard(p){var me=SES&&SES.uid,mine=p.user_id==me,R=PV.re.filter(function(x){return x.post_id==p.id}),my=pvMine(p.id),x=new Date(p.created_at).getTime();
+  var h='<div class="post"><div class="hd"><span data-u="'+esc(p.user_id)+'" data-n="'+esc(p.nick||'')+'" onclick="uCard(this.dataset.u,this.dataset.n)" style="cursor:pointer">'+uAv({uid:p.user_id,u:p.nick},36)+'</span><div><b class="sm">'+esc(p.nick||t('عضو','Member'))+'</b><div class="xs mut">'+rel(x)+'</div></div></div><p style="line-height:1.8">'+esc(p.body)+'</p><div class="ft rx">';
+  PEM.forEach(function(e){var c=R.filter(function(r){return r.emoji==e}).length;if(mine&&!c)return;h+='<button class="chip rxb'+(my==e?' on':'')+'"'+(mine?' disabled':'')+' onclick="pvReact('+p.id+',\''+e+'\')">'+e+(c?' <span class="num">'+c+'</span>':'')+'</button>'});
+  if(mine&&!R.length)h+='<span class="xs mut">'+t('لما يتفاعلون معك بيطلع هني','Reactions will show here')+'</span>';
+  if(mine||U.isAdm||U.admin)h+='<button class="chip" style="margin-inline-start:auto;color:var(--bad)" onclick="pvRm('+p.id+')">'+t('حذف','Delete')+'</button>';
+  return h+'</div></div>'}
+function posv(){var h='';if(live()&&PV.posts==null)pvLoad();
+  if(live())PV.polls.forEach(function(P){h+=pollCard(P)});
+  if(live()&&(U.isAdm||U.admin))h+='<button class="btn sec full" style="margin-bottom:14px" onclick="pollSheet()">🗳️ '+t('سوّ تصويت للأعضاء','Create a poll')+'</button>';
+  h+='<div class="blk"><p class="sm mut">'+t('سؤال اليوم','Question of the day')+'</p><p class="b" style="font-size:17px;margin:4px 0 10px">'+t('وش الشي الصغير اللي فرّحك اليوم؟','What small thing made you happy today?')+'</p><textarea id="pp" rows="3" oninput="U.ppd=this.value" placeholder="'+t('شارك كلمة تشجّع غيرك','Share a word that encourages others')+'">'+esc(U.ppd||'')+'</textarea><button class="btn full" id="ppb" onclick="pvSend()">'+t('انشر باسم ','Post as ')+esc(nick())+'</button><p class="xs mut c" style="margin-top:8px">'+t('الكل يقدر يتفاعل مع كلمتك مرة وحدة، وما تقدر تتفاعل مع كلامك.','Everyone can react once; you cannot react to your own post.')+'</p></div><div style="margin-top:14px">';
+  if(live()){if(PV.posts==null)h+='<div class="blk empty">'+t('جارٍ التحميل...','Loading...')+'</div>';else if(!PV.posts.length)h+='<div class="blk empty">'+t('ما فيه كلام للحين. كن أول واحد يكتب.','Nothing yet. Be the first.')+'</div>';else{h+='<button class="lnk" style="margin:0 2px 8px" onclick="pvLoad()">'+t('تحديث','Refresh')+'</button>';PV.posts.forEach(function(p){h+=ppCard(p)})}return h+'</div>'}
+  S.pos.slice().reverse().forEach(function(p,i){p=px(p);h+=pc(p.x,'p'+(S.pos.length-1-i),nick(),'',p.t,1)});if(!realNet())PO.forEach(function(p,i){h+=pc(tx(p),'d'+i,SU[(i+2)%SU.length],'',Date.now()-(i+1)*5*36e5)});return h+'</div>'}
 function duav(){var D=items('du'),h='<div class="blk c"><p class="sm mut">'+t('عدّاد الاستغفار','Istighfar counter')+'</p><button class="tsb" onclick="S.tsb=(S.tsb||0)+1;save();$(\'tsn\').textContent=S.tsb"><span><b class="num" id="tsn">'+(S.tsb||0)+'</b>'+t('أستغفر الله','Astaghfirullah')+'</span></button><p class="xs mut">'+t('اضغط على الدائرة مع كل استغفار','Tap the circle with each one')+'</p></div>';
-  h+=sh(t('أدعية للثبات','Prayers for steadfastness'))+'<div class="blk">'+D.map(function(d,i){return '<div style="padding:10px 0'+(i?';border-top:1px solid var(--line)':'')+'"><p class="dua" lang="ar" dir="rtl">'+esc(d.a)+'</p>'+(LG=='en'&&d.e?'<p class="c sm" style="margin-top:4px;line-height:1.7">'+esc(d.e)+'</p>':'')+'<p class="c" style="margin-top:6px"><button class="chip" onclick="lk(\'u'+i+'\')">'+t('آمين','Ameen')+' <span class="num">'+((S.likes['u'+i]||0)+20+i*7)+'</span></button></p></div>'}).join('')+'</div>';
+  h+=sh(t('أدعية للثبات','Prayers for steadfastness'))+'<div class="blk">'+D.map(function(d,i){return '<div style="padding:10px 0'+(i?';border-top:1px solid var(--line)':'')+'"><p class="dua" lang="ar" dir="rtl">'+esc(d.a)+'</p>'+(LG=='en'&&d.e?'<p class="c sm" style="margin-top:4px;line-height:1.7">'+esc(d.e)+'</p>':'')+'<p class="c" style="margin-top:6px"><button class="chip'+(S.likes['u'+i]?' on':'')+'" onclick="lk(\'u'+i+'\')">'+t('آمين','Ameen')+' <span class="num">'+((S.likes['u'+i]?1:0)+20+i*7)+'</span></button></p></div>'}).join('')+'</div>';
   h+=sh(t('ادعُ لإخوانك','Pray for your brothers'))+'<div class="blk"><textarea id="pd" rows="3" placeholder="'+t('اكتب دعاءك','Write your prayer')+'"></textarea><button class="btn full" onclick="ap(\'duas\',\'pd\')">'+t('انشر دعاءك','Post your prayer')+'</button></div><div style="margin-top:12px">';
   S.duas.slice().reverse().forEach(function(p,i){p=px(p);h+=pc(p.x,'c'+(S.duas.length-1-i),nick(),t('آمين','Ameen'),p.t)});return h+'</div>'}
 
