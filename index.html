@@ -1947,7 +1947,7 @@ var CRS=[
  {d:180,n:['ثمّار','Fruitful'],m:['بدأ يُثمر ويعطي غيره. هذه هي الحياة الطيبة.','It bears fruit and gives to others. This is a good life.']},
  {d:365,n:['تاج النخيل','Crowned Palm'],m:['ثابت، وكريم، ويُلهم من حوله. وصلت إلى ما يفخر به أي أحد.','Steady, generous, and inspiring to those around. You reached something anyone would be proud of.']}];
 function crStage(d){var s=0;CRS.forEach(function(c,i){if(d>=c.d)s=i});return s}
-function cleanTotal(){var a=Math.floor((Date.now()-s0All())/864e5)+1,r=Object.keys(rlDays()).length;return Math.max(0,a-r)}
+function cleanTotal(){var a=Math.floor((Date.now()-s0All())/864e5),r=Object.keys(rlDays()).length;return Math.max(0,a-r)}
 function myCr(){return U.all&&U.crPrev!=null?U.crPrev:crStage(cleanTotal())}
 function crFace(cy,s,brow){return '<g class="e-blink" style="transform-origin:32px '+cy+'px"><ellipse cx="'+(32-5*s)+'" cy="'+cy+'" rx="'+(2*s)+'" ry="'+(2.4*s)+'" fill="#1d140c"/><ellipse cx="'+(32+5*s)+'" cy="'+cy+'" rx="'+(2*s)+'" ry="'+(2.4*s)+'" fill="#1d140c"/><circle cx="'+(32-4.3*s)+'" cy="'+(cy-1*s)+'" r="'+(.7*s)+'" fill="#fff"/><circle cx="'+(32+5.7*s)+'" cy="'+(cy-1*s)+'" r="'+(.7*s)+'" fill="#fff"/></g>'+
   '<circle cx="'+(32-8.5*s)+'" cy="'+(cy+3.5*s)+'" r="'+(1.8*s)+'" fill="#E88B7A" opacity=".55"/><circle cx="'+(32+8.5*s)+'" cy="'+(cy+3.5*s)+'" r="'+(1.8*s)+'" fill="#E88B7A" opacity=".55"/>'+
