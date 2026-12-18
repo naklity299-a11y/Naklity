@@ -74,6 +74,7 @@ label{display:block;font-size:14px;color:var(--mut)}
 .seg{display:flex;gap:2px;background:var(--sf);border-radius:14px;padding:4px;margin:4px 0 16px}
 .seg button{flex:1;min-height:38px;border-radius:11px;font-size:14px;color:var(--mut);font-weight:500}
 .seg button.on{background:var(--sf2);color:var(--ink);font-weight:600;box-shadow:0 1px 0 var(--line)}
+.tabs.stk{position:sticky;top:var(--th,64px);z-index:5;background:var(--bg);padding-top:6px;margin-top:0}
 .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
 .tabs button{padding:10px 0;font-size:15px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;flex:none}
 .tabs button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
@@ -3276,10 +3277,10 @@ async function loadGrp(force){if(!live())return;if(!force&&NET.lg&&Date.now()-NE
   if(sig!=NET.sig){NET.sig=sig;if(U.tab=='comm'&&U.cs=='grp'&&!U.st.length)regoKeep()}}
 function gMem(){return NET.members.filter(function(x){return x.status=='member'})}
 function gNick(x){return x&&x.profiles&&x.profiles.nick||'؟'}
-function netGrpv(){if(!NET.ready){loadGrp(1);return '<div class="blk c" style="padding:28px"><p class="mut">'+t('جارٍ التحميل...','Loading...')+'</p></div>'}
+function netGrpv(){setTimeout(function(){var e=$('top');document.documentElement.style.setProperty('--th',(e?e.offsetHeight:64)+'px')},0);if(!NET.ready){loadGrp(1);return '<div class="blk c" style="padding:28px"><p class="mut">'+t('جارٍ التحميل...','Loading...')+'</p></div>'}
   loadGrp();if(!NET.gid)return noGrp();
   var M=gMem(),h='<div style="display:flex;align-items:center;gap:12px;margin:4px 2px 6px"><span class="av lg" style="background:var(--sf2);color:var(--acc)">'+ic('com')+'</span><div><b style="font-size:17px">'+esc(NET.gname)+'</b><p class="sm mut">'+M.length+t(' عضو',' members')+(NET.role=='owner'?' · '+t('أنت المسؤول','You are the admin'):NET.role=='mod'?' · '+t('أنت مشرف','You are a moderator'):'')+'</p></div></div>'+
-    seg('gs',[['chat',t('المحادثة','Chat')],['palm',t('نخلة المجموعة','Group palm')],['voice',t('التجمّع الصوتي','Voice gathering')],['mem',t('الأعضاء','Members')]],'tabs');
+    seg('gs',[['chat',t('المحادثة','Chat')],['palm',t('نخلة المجموعة','Group palm')],['voice',t('التجمّع الصوتي','Voice gathering')],['mem',t('الأعضاء','Members')]],'tabs stk');
   if(['chat','palm','voice','mem'].indexOf(U.gs)<0)U.gs='chat';
   if(U.gs=='voice')return h+voice();
   if(U.gs=='palm')return h+gpalmv();
@@ -3837,7 +3838,7 @@ function gpalmv(){var D=[95,60,41,33,20,9,4,125],tot=D.reduce(function(a,b){retu
   return h+'<p class="xs mut c" style="margin-top:12px">'+t('لا توجد أرقام فردية هنا. المجموعة تتقدم معاً.','No individual numbers here. The group moves forward together.')+'</p>'}
 function gwd(i){var W=(U.gwd||[4]).slice(),p=W.indexOf(i);if(p>-1){if(W.length>1)W.splice(p,1)}else{if(W.length>=2)return toast(t('يومان كحد أقصى في الأسبوع','Two days a week at most'));W.push(i)}U.gwd=W;var n=$('gn')?$('gn').value:'';go();if($('gn'))$('gn').value=n}
 function gmod(n){var M=S.gmods||[],p=M.indexOf(n);if(p>-1)M.splice(p,1);else{if(M.length>=2)return toast(t('10 مشرفين كحد أقصى للمجموعة','10 moderators at most per group'));M.push(n)}S.gmods=M;save();go()}
-function grpv(){if(live())return netGrpv();var h='<div style="display:flex;align-items:center;gap:12px;margin:4px 2px 6px"><span class="av lg" style="background:var(--sf2);color:var(--acc)">'+ic('com')+'</span><div><b style="font-size:17px">'+t('مجموعة الدعم','Support group')+'</b><p class="sm mut">'+(SU.length+1)+t(' عضواً، كتابةً وصوتاً',' members, text and voice')+'</p></div></div>'+seg('gs',[['chat',t('المحادثة','Chat')],['palm',t('نخلة المجموعة','Group palm')],['voice',t('التجمّع الصوتي','Voice gathering')]],'tabs');
+function grpv(){setTimeout(function(){var e=$('top');document.documentElement.style.setProperty('--th',(e?e.offsetHeight:64)+'px')},0);if(live())return netGrpv();var h='<div style="display:flex;align-items:center;gap:12px;margin:4px 2px 6px"><span class="av lg" style="background:var(--sf2);color:var(--acc)">'+ic('com')+'</span><div><b style="font-size:17px">'+t('مجموعة الدعم','Support group')+'</b><p class="sm mut">'+(SU.length+1)+t(' عضواً، كتابةً وصوتاً',' members, text and voice')+'</p></div></div>'+seg('gs',[['chat',t('المحادثة','Chat')],['palm',t('نخلة المجموعة','Group palm')],['voice',t('التجمّع الصوتي','Voice gathering')]],'tabs stk');
   if(U.gs!='palm'&&U.gs!='voice')U.gs='chat';
   if(U.gs=='voice')return h+voice();
   if(U.gs=='palm')return h+gpalmv();
