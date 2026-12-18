@@ -2268,12 +2268,14 @@ function vcOn(o){
   else if(o.t=='err'&&o.e=='new')toast(t('الحسابات الجديدة تسمع بس أول 48 ساعة، وبعدها تقدر تطلب تتكلم.','New accounts can only listen for the first 48 hours.'))
   else if(o.t=='err'&&o.e=='max')toast(t('وصلت إلى الحد الأقصى. أوقف أحد المتحدثين أولاً، أو زِد العدد.','Speaker limit reached. Stop someone first or raise the limit.'))}
 async function vcPC(){if(VC.pc)return;var r=await vcS('new',{});if(!r.sessionId)throw 'nosession';VC.sid=r.sessionId;
-  VC.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}],bundlePolicy:'max-bundle'});
+  var ice=[{urls:'stun:stun.cloudflare.com:3478'}];try{var ir=await vcS('ice',{});if(ir&&ir.iceServers&&ir.iceServers.length)ice=ir.iceServers}catch(e){}
+  VC.pc=new RTCPeerConnection({iceServers:ice,bundlePolicy:'max-bundle'});
   VC.pc.ontrack=function(e){vcAu();VC.ms.addTrack(e.track);VC.au.play().catch(function(){});e.track.onended=function(){try{VC.ms.removeTrack(e.track)}catch(x){}}};
-  VC.pc.oniceconnectionstatechange=function(){var s=VC.pc&&VC.pc.iceConnectionState;VC.cs=s;if(s=='failed'){toast(t('تعذّر الاتصال الصوتي. جرّب تغيّر الشبكة (واي فاي / بيانات) وادخل من جديد.','Voice link failed. Switch network (Wi-Fi / data) and rejoin.'))}vcRe()}}
+  VC.pc.oniceconnectionstatechange=function(){var pc=VC.pc,st=pc&&pc.iceConnectionState;VC.cs=st;if(st=='connected'||st=='completed')VC.ir=0;
+    if(st=='disconnected'||st=='failed'){var w=st=='failed'?0:5000;clearTimeout(VC.rtm);VC.rtm=setTimeout(function(){if(VC.pc!==pc||!VC.room)return;var s2=pc.iceConnectionState;if(s2!='disconnected'&&s2!='failed')return;if((VC.ir=(VC.ir||0)+1)<=3){var rid=VC.room,rx=VC.last&&VC.last.ex;toast(t('الصوت انقطع، جارٍ إعادة الاتصال…','Audio dropped, reconnecting…'));vcLeave(1);setTimeout(function(){if(!VC.room)vcJoin(rid,rx)},800)}else{toast(t('تعذّر الاتصال الصوتي. جرّب تغيّر الشبكة (واي فاي / بيانات).','Voice link failed. Switch network (Wi-Fi / data).'))}},w)}vcRe()}}
 function vcAu(){if(!VC.au){var a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');a.className='vcau';document.body.appendChild(a);VC.au=a}if(!VC.ms){VC.ms=new MediaStream();VC.au.srcObject=VC.ms}return VC.au}
 async function vcPub(){if(VC.tx||!VC.pc)return;var s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){micHelp(e&&e.name);if(VC.role=='sp')vcW({t:'leave'});return}
-  VC.raw=s;VC.mic=vfxTrack(s);VC.tx=VC.pc.addTransceiver(VC.mic,{direction:'sendonly'});
+  VC.raw=s;VC.mic=vfxTrack(s);VC.tx=VC.pc.addTransceiver(VC.mic,{direction:'sendonly'});try{var sp=VC.tx.sender.getParameters();if(!sp.encodings||!sp.encodings.length)sp.encodings=[{}];sp.encodings[0].maxBitrate=40000;VC.tx.sender.setParameters(sp).catch(function(){})}catch(e){}
   var of=await VC.pc.createOffer();await VC.pc.setLocalDescription(of);
   var r=await vcS('tracks',{sessionDescription:{type:'offer',sdp:VC.pc.localDescription.sdp},tracks:[{location:'local',mid:VC.tx.mid,trackName:'a'+Math.random().toString(36).slice(2,9)}]});
   if(!r.sessionDescription){vcUnpub();throw r}await VC.pc.setRemoteDescription(r.sessionDescription);vcRe()}
