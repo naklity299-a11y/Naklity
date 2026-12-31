@@ -397,6 +397,12 @@ button:disabled{cursor:default}
 /* الحياة والحركة */
 @keyframes psway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 .psway{animation:psway 5s ease-in-out infinite}
+.gcirc{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:6px 14px 6px 6px;border-radius:40px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--line)}
+.gcirc .gdot{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;animation:gglow 2s ease-in-out infinite}
+.gcirc.done .gdot{animation:none;background:color-mix(in srgb,var(--acc) 55%,var(--sf))}
+.gcirc b{font-size:14px}.gcirc p{font-size:12px;color:var(--mut)}
+@keyframes gglow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}50%{box-shadow:0 0 0 12px transparent}}
+@media(prefers-reduced-motion:reduce){.gcirc .gdot{animation:none}}
 .wcard{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,#5E9BDB 14%,var(--sf));border-radius:18px;padding:12px 14px;margin:12px 0 4px;box-shadow:inset 0 0 0 1px color-mix(in srgb,#5E9BDB 35%,transparent)}
 .wcard .btn{background:#5E9BDB;color:#fff}
 .wdrop{position:absolute;top:58%;inset-inline-end:28%;color:#8DBDEB;animation:wd 2.6s ease-in-out infinite}
@@ -3549,11 +3555,18 @@ function altv(){if(!S.alt||!S.alt.f){setTimeout(alPick,50);return '<div class="b
    '<div class="blk"><b>'+t('مهام مقترحة','Suggested tasks')+'</b><ul class="altl">'+f.slice(2).map(function(x){return '<li>'+tx(x)+'</li>'}).join('')+'</ul></div>'+
    alStep()+
    '<p class="c" style="margin-top:14px"><button class="lnk sm" onclick="alPick()">'+t('غيّر المجال','Change field')+'</button></p>'}
+var GOALS=[['🕌',['صلاة وقرآن','Prayer & Quran']],['😴',['نوم كافي','Enough sleep']],['🏃',['أتحرك وأمشي','Move and walk']],['🛡️',['أبتعد عن المحفّزات','Avoid my triggers']],['🤝',['أكلّم شخص أثق فيه','Talk to someone I trust']],['📖',['أقرأ شي مفيد','Read something useful']]];
+function gToday(){return S&&S.gday==dk()}
+function gCirc(){var st=S.gstars||0;if(!gToday())return '<button class="gcirc" onclick="gOpen()"><span class="gdot">🎯</span><span><b>'+t('شنو هدفك اليوم؟','What is your goal today?')+'</b><p>'+t('اختار وخذ نجمة','Pick one and earn a star')+(st?' · ⭐ '+st:'')+'</p></span></button>';
+  var g=GOALS[S.gi]||GOALS[0];return '<button class="gcirc done" onclick="'+(S.gdone==dk()?'gOpen()':'gFin()')+'"><span class="gdot">'+(S.gdone==dk()?'✅':g[0])+'</span><span><b>'+tx(g[1])+'</b><p>'+(S.gdone==dk()?t('أنجزته اليوم، ما شاء الله','Done today, well done'):t('اضغط إذا أنجزته وخذ نجمتين','Tap when done for 2 stars'))+' · ⭐ '+st+'</p></span></button>'}
+function gOpen(){if(S.gdone==dk())return toast(t('أنجزت هدفك اليوم 🌱','You finished today\'s goal 🌱'));var h='<h2>'+t('شنو هدفك اليوم؟','What is your goal today?')+'</h2><p class="mut sm" style="margin-bottom:10px">'+t('اختار شي واحد تركّز عليه، ونعطيك نجمة.','Pick one thing to focus on and earn a star.')+'</p><div class="list">'+GOALS.map(function(x,i){return '<button class="li'+(gToday()&&S.gi==i?' on':'')+'" onclick="gPick('+i+')"><span style="font-size:20px">'+x[0]+'</span><span class="tx">'+tx(x[1])+'</span></button>'}).join('')+'</div>';sheet(h)}
+function gPick(i){var first=!gToday();S.gday=dk();S.gi=i;if(first)S.gstars=(S.gstars||0)+1;save();cs();buzz(20);toast(first?t('⭐ +1 نجمة. الله يعينك على هدفك','⭐ +1 star. You can do it'):t('تغيّر هدفك','Goal changed'));go()}
+function gFin(){if(S.gdone==dk())return;S.gdone=dk();S.gstars=(S.gstars||0)+2;save();buzz([20,40,20]);toast(t('⭐⭐ +2 نجمة. ما شاء الله عليك','⭐⭐ +2 stars. Well done'));go()}
 function home(){setTimeout(av3Check,900);plCheck();crCheck();rkCheck();avCheck();setTimeout(dailyAsk,700);
   var d=days(),fl=Math.floor(d),nx=MS.filter(function(m){return m>d})[0],pv=MS.filter(function(m){return m<=d}).pop()||0,
       si=d<1?0:d<14?1:d<30?2:d<90?3:4,pc=nx?Math.min(1,(d-pv)/(nx-pv)):1,h='';
   var GR=S.tracks&&S.tracks.length>1;h+=GR?'':tkBar();h+='<button class="hgreet" onclick="av3Open()">'+embSvg(myEmb(),40)+'<span><b>'+t('مرحباً، ','Hi, ')+esc(nick())+'</b>'+rkPill(cleanTotal(),1)+'</span></button>';
-  h+=annv();
+  h+=annv();h+=gCirc();
   if(GR){tkSync();var nT=S.tracks.length,pi=(S.ti-1+nT)%nT,ni=(S.ti+1)%nT;h+='<div class="tksw"><button class="ib" onclick="tkGo('+pi+')" aria-label="'+t('المسار السابق','Previous path')+'">'+ic('chev','ic s')+'</button><div class="tkswm"><b>'+esc(tkName())+'</b><span class="tkdots">'+S.tracks.map(function(o,i){return '<i class="'+(i==S.ti?'on':'')+'"></i>'}).join('')+'</span></div><button class="ib" onclick="tkGo('+ni+')" aria-label="'+t('المسار التالي','Next path')+'">'+ic('back','ic s')+'</button></div>'}
   h+=rlaMark();
   h+=ramCard();
